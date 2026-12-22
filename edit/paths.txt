@@ -1,0 +1,252 @@
+; Galaga: flight paths. Edit, then: python tools/edit_tool.py import paths, assemble.bat (or: make edit)
+;
+; path NAME
+;   go N, right N, left N      flies on, or first turns by 15 degrees; N = 0-63 is the time. One frame uses 1-4 units:
+;                              speed 1.5: 1, 2: 1.5, 2.5: 2, 3.25: 2.5, 4: 3.25, 0: 1 (the way is about the same at any speed)
+;   12x right 2                the same step 12 times (1-32)
+;   x N, y N                   position; dir up|right_up|right|right_down|down|left or 0-23 (clockwise, 0 = up)
+;   speed 0|1.5|2|2.5|3.25|4   pixels per frame; faster, slower = one step
+;   max_speed                  speed 4, only in stages with allowMaxSpeed; stage_speed = the attack speed of the stage
+;   do BEHAVIOUR               fly_to_slot, fly_out, start_beam, turn_to_ship ... (BEH_* in tools/labels/const.txt)
+;   wait_y N                   flies straight on until y is N or more
+;   join                       returns to the formation, except in the final attack
+;   appear                     to the top of the screen, above its place or at random
+;   goto PATH                  goes on with another path
+;   twin1, twin2               lets the first / second twin of a transformed enemy start
+; Several steps can be on one line, separated by commas. left and right change places when a path is flown mirrored; x is then
+; 192 - x. A path without goto or do ... at its end runs on into the next one, so the order matters.
+; At most 256 bytes until the end of a path.
+
+
+path EnterSide
+  dir right, x 0, y 183, speed 2.5, go 16, 6x left 18, 10x left 9, max_speed, 10x left 9
+  do fly_to_slot
+
+path EnterSideOuter
+  dir right, x 0, y 183, speed 3.25, go 16, 6x left 21, slower, 10x left 9, faster, max_speed
+  10x left 9, slower, do fly_to_slot
+
+path EnterSideInner
+  dir right, x 0, y 167, speed 2.5, go 17, 6x left 17, slower, 10x left 5, max_speed
+  10x left 5, faster, do fly_to_slot
+
+path EnterTop
+  dir down, x 80, y 255, speed 2.5, go 14, 3x left 12, left 18, 3x go 20, max_speed
+  11x right 9, do fly_to_slot
+
+path EnterTopOuter
+  dir down, x 80, y 255, speed 2.5, go 14, 3x left 12, left 18, 3x go 20, max_speed
+  faster, 11x right 9, slower, do fly_to_slot
+
+path EnterTopInner
+  dir down, x 64, y 255, speed 3.25, go 16, 3x left 16, slower, left 18, 3x go 20, speed 2
+  max_speed, 11x right 5, faster, do fly_to_slot
+
+path Trio1
+  do transform
+  speed 0, twin1, go 10, twin2, go 10, speed 1.5, goto bee_dive
+
+path Trio3
+  do transform
+  speed 1.5, 12x right 2, right 6, right 6, wait_y 108
+  4x right 6, twin1, go 6, twin2, goto bee_swoop
+
+path Trio2
+  do transform
+  speed 1.5, 12x right 2, right 6, wait_y 108
+  5x right 6, twin1, go 20, twin2, go 12, goto bee_swoop
+
+path Trio1Twin   ; runs on into PathTrio2Twin
+  12x right 2, 2x right 6, wait_y 108
+  4x right 6, go 8
+
+path Trio2Twin
+  left 16, left 26, left 23, left 19, left 15, left 12, left 8, left 8, do fly_out_twin
+
+path Trio3Twin
+  speed 2.5, do fly_to_slot
+
+path BeeDive   ; runs on into PathBeeSwoop
+  speed 1.5, dir up, 12x right 2, 2x right 6, wait_y 108
+  4x right 6
+
+path BeeSwoop   ; runs on into PathBeeLoop
+  go 8, left 16, left 26, left 23, left 19, left 15, left 12, 12x left 8, join
+  13x left 8, left 8, wait_y 232
+  appear
+
+path BeeLoop
+  dir right_down, stage_speed, go 14, right 10, right 9, right 9, right 14, right 19
+  right 14, right 18, 3x go 20, left 18, go 20, left 13, left 12, left 17, go 20, 12x left 8
+  join
+  13x left 8, go 8, wait_y 232
+  appear
+  goto bee_loop
+
+path ButterflyDive   ; runs on into PathButterflyLoop
+  dir up, speed 1.5, 12x right 2, 3x right 6, wait_y 76
+  right 6, go 23, go 30, 6x left 5, right 5, right 5, right 6, right 6, right 16, go 16
+  left 6, left 6, left 6, left 8, wait_y 232
+  appear
+  join
+
+path ButterflyLoop
+  stage_speed, dir right_down, 3x go 12, 4x right 10, right 14, right 28, go 30, left 8
+  left 6, left 6, left 6, left 13, right 5, right 6, right 5, right 6, right 9, right 17
+  left 10, 5x left 5, wait_y 232
+  appear
+  join
+  dir right_down, go 12, 4x right 10, right 14, right 18, right 22, go 20, right 16
+  go 20, left 25, left 8, 5x left 4, left 6, left 6, 5x right 6, right 13, 3x left 5
+  left 22, wait_y 232
+  appear
+  join
+  speed 1.5, dir right_down, 3x go 12, 4x right 10, right 14, right 28, go 30, left 8
+  left 6, left 6, left 6, left 13, right 5, right 6, right 5, right 6, right 9, right 17
+  left 10, 5x left 5, wait_y 232
+  appear
+  join
+  goto butterfly_loop
+
+path BossDive
+  dir up, speed 1.5, 12x right 4, go 22, right 14, go 23, 24x right 6, go 15, right 17
+  right 21, go 20, left 30, left 30, left 8, wait_y 216
+  stage_speed, wait_y 232
+  appear
+  join
+  goto boss_loop
+
+path BossBeam
+  dir up, speed 1.5, 6x right 4, 8x right 5, 6x go 16, go 13, speed 0, 2x left 4, do start_beam
+  speed 1.5, go 16, wait_y 232
+  appear
+  join
+
+path BossLoop
+  stage_speed, dir right_down, go 16, right 7, right 6, right 5, right 11, right 20
+  right 14, go 24, 24x right 6, 4x go 19, left 30, left 30, left 8, wait_y 232
+  appear
+  join
+  goto boss_loop
+
+path BossCapture   ; back to the formation with the captured ship
+  speed 0, 6x go 15, speed 1.5, go 4, 6x left 4, do fly_to_slot
+
+path CaptiveDive   ; the captured ship without its boss
+  speed 0, 8x go 15, speed 1.5, 12x right 4, go 22, right 14, go 23, 24x right 6, go 15
+  right 17, right 21, go 20, left 20, go 20, left 29, left 14, wait_y 232
+  do captive_gone
+
+path EscortDive   ; runs on into PathEscortLoop
+  dir up, speed 1.5, 12x right 4, go 22, right 14, go 23, 24x right 6, go 15, right 17
+  right 21, go 20, left 30, left 30, left 8, wait_y 232
+  appear
+  join
+
+path EscortLoop
+  stage_speed, dir down, go 16, dir right_down, go 16, right 7, right 6, right 5, right 11
+  right 20, right 14, go 24, 24x right 6, 4x go 19, left 30, left 30, left 8, wait_y 232
+  appear
+  join
+  goto escort_loop
+
+path Challenge1A
+  x 84, y 255, dir down, speed 2.5, 11x go 8, left 14, go 20, left 23, left 20, left 17
+  left 14, left 12, left 10, 4x left 8, left 10, left 12, left 14, left 16, left 8, do fly_out
+
+path Challenge1B
+  x 0, y 183, dir right, speed 2.5, go 31, left 23, left 18, go 20, left 20, go 20, left 23
+  left 15, left 16, 3x go 16, 12x left 3, 5x go 16, 10x left 6, do fly_out
+
+path Challenge2A
+  x 84, y 255, dir down, speed 2.5, 13x go 8, left 16, go 16, go 16, speed 0, 12x left 1
+  speed 2.5, go 16, go 16, go 16, right 8, do fly_out
+
+path Challenge2B
+  x 0, y 183, dir right, speed 2.5, go 30, 5x go 16, 24x left 21, do fly_out
+
+path Challenge3B
+  x 84, y 255, dir down, speed 2.5, go 24, 5x go 16, go 6, 5x left 12, left 6, speed 0
+  12x left 1, speed 2.5, go 6, 5x right 12, right 14, do fly_out
+
+path Challenge3A
+  x 84, y 255, dir down, speed 2.5, go 24, 5x go 16, go 6, 5x right 12, right 6, speed 0
+  12x right 1, speed 2.5, go 6, 5x left 12, left 14, do fly_out
+
+path Challenge3C
+  x 0, y 183, dir right, speed 2.5, 4x go 20, speed 0, 12x left 1, speed 2.5, go 7, 6x right 16
+  4x go 16, 12x right 9, go 28, speed 0, 6x left 1, speed 2.5, do fly_out
+
+path Challenge4B
+  x 80, y 255, dir down, speed 2.5, go 24, speed 0, 6x right 1, speed 2.5, go 2, 12x left 5
+  12x right 5, 24x left 5, 12x right 5, 11x left 5, left 1, speed 0, 6x right 1, speed 2.5
+  do fly_out
+
+path Challenge4A
+  x 80, y 255, dir down, speed 2.5, go 24, speed 0, 6x left 1, speed 2.5, go 2, 12x right 5
+  12x left 5, 24x right 5, 12x left 5, 11x right 5, right 1, speed 0, 6x left 1, speed 2.5
+  do fly_out
+
+path Challenge4C
+  x 0, y 183, dir right_up, speed 2.5, go 22, left 18, left 25, go 20, right 14, right 7
+  7x right 6, 3x right 12, right 8, 7x right 4, right 8, 3x right 12, right 8, right 11
+  4x right 10, right 5, right 6, right 8, 3x right 12, right 8, 7x right 4, right 8
+  3x right 12, right 8, right 11, 4x right 10, right 5, right 6, right 8, 3x right 12
+  right 8, 7x right 4, right 8, 3x right 12, right 8, right 6, right 4, right 3, right 6
+  right 6, right 6, right 7, right 14, right 25, go 20, left 18, left 6, do fly_out
+
+path Challenge5A
+  x 80, y 0, dir left, speed 2.5, 12x left 17, 12x left 13, 12x left 11, 12x left 9
+  12x left 6, 12x left 4, speed 0, 3x right 4, go 32, speed 2.5, do fly_out
+
+path Challenge5B
+  x 0, y 183, dir right, speed 2.5, go 12, left 15, left 27, go 20, left 20, go 20, go 15
+  right 26, right 14, 13x right 7, right 14, right 26, right 15, go 15, left 26, left 14
+  13x left 7, left 14, left 26, left 15, go 22, left 30, left 8, 13x left 9, left 8
+  left 30, left 22, go 20, go 20, left 27, go 20, left 15, left 4, do fly_out
+
+path Challenge6A
+  x 80, y 255, dir down, speed 2.5, go 16, go 28, speed 0, 6x left 1, speed 2.5, go 16
+  go 12, speed 0, 6x right 1, speed 2.5, go 16, go 20, speed 0, 6x left 1, speed 2.5
+  go 16, go 12, speed 0, 6x right 1, speed 2.5, go 16, go 20, speed 0, 6x left 1, speed 2.5
+  go 16, go 12, speed 0, 6x right 1, speed 2.5, go 16, go 20, speed 0, 6x left 1, speed 2.5
+  do fly_out
+
+path Challenge6B
+  x 0, y 183, dir right, speed 2.5, go 24, left 18, 7x go 16, left 12, left 4, 5x left 2
+  left 4, left 12, left 16, go 16, left 16, go 18, right 18, right 8, right 4, 5x right 2
+  right 4, right 8, right 18, right 18, go 14, left 14, left 6, left 3, 5x left 2, left 3
+  left 6, left 14, left 14, go 14, right 14, right 6, right 3, 5x right 2, right 3, right 6
+  right 11, right 6, speed 0, 6x left 1, speed 2.5, do fly_out
+
+path Challenge7A
+  x 80, y 255, dir down, speed 2.5, go 16, go 16, speed 0, 6x right 1, speed 2.5, 7x go 8
+  speed 0, 9x left 1, speed 2.5, 17x go 12, speed 0, 9x right 1, speed 2.5, do fly_out
+
+path Challenge7B
+  x 0, y 183, dir right, speed 2.5, go 12, 6x left 4, 5x go 16, go 24, 10x right 4, 3x go 16
+  8x left 6, 3x go 16, 10x right 4, go 24, 5x go 16, 6x left 4, do fly_out
+
+path Challenge8A
+  x 80, y 255, dir down, speed 2.5, 9x go 8, faster, go 8, right 13, right 11, right 8
+  5x right 7, right 8, right 11, right 13, right 16, right 13, right 11, right 8, 5x right 7
+  right 8, right 11, right 13, right 22, slower, left 19, go 16, left 16, left 14, left 24
+  left 17, slower, 2x left 3, left 4, left 5, left 6, left 8, left 12, left 8, left 6
+  left 5, left 4, 3x left 3, left 4, left 5, left 6, left 8, left 12, left 8, left 6
+  left 5, left 4, faster, left 18, do fly_out
+
+path Challenge8B
+  x 64, y 255, dir down, speed 2.5, 9x go 8, slower, go 6, right 8, right 6, right 5
+  right 4, 3x right 3, right 4, right 5, right 6, right 8, right 12, right 8, right 6
+  right 5, right 4, 3x right 3, right 4, right 5, right 6, right 8, right 22, faster
+  left 22, faster, go 16, left 18, left 20, left 16, go 16, left 21, 2x left 5, left 7
+  left 8, left 11, left 13, left 16, left 13, left 11, left 8, 5x left 7, left 8, left 11
+  left 13, left 16, left 13, left 11, left 8, left 7, left 7, slower, go 25, go 18, do fly_out
+
+path Challenge8C
+  x 0, y 167, dir right, speed 2.5, go 28, left 21, go 20, left 30, left 22, go 20, left 19
+  slower, 24x left 9, faster, go 19, right 12, go 20, right 14, do fly_out
+
+path Challenge8D
+  x 0, y 183, dir right, speed 2.5, go 29, left 26, go 20, left 15, go 20, left 25, go 20
+  left 23, faster, 24x left 13, slower, go 6, right 17, go 20, right 12, do fly_out

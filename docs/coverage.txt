@@ -1,0 +1,132 @@
+Game PRG coverage ($C000-$FFFF, 16384 bytes)
+
+code (CDL)       11224
+code (traced)       20
+data              4800
+word tables        340
+unknown              0
+
+Unknown runs:
+
+Traced code (not in CDL):
+  $C000-$C001
+  $CA5A-$CA5B
+  $CD18-$CD19
+  $D560-$D561
+  $DEA1-$DEA2
+
+Detected word tables (start, words, strong, weak, rts-adj, referenced):
+
+Immediate pairs #<label/#>label: 54
+  $C0A1 <TxtPause
+  $C0A3 >TxtPause
+  $C0B3 <TxtPause
+  $C0B5 >TxtPause
+  $C2C0 <AttrTables
+  $C2C4 >AttrTables
+  $C2CB <Palette
+  $C2CD >Palette
+  $C937 <TxtHighScore
+  $C93B >TxtHighScore
+  $C962 <Txt1up
+  $C966 >Txt1up
+  $C97E <Txt1up
+  $C980 >Txt1up
+  $C985 <Txt2up
+  $C987 >Txt2up
+  $C98C <Txt2up
+  $C98E >Txt2up
+  $C993 <Txt1up
+  $C995 >Txt1up
+  $C9CE <TitleScores
+  $C9D2 >TitleScores
+  $CAD2 <TxtStageNumber
+  $CAD4 >TxtStageNumber
+  $CC57 <TxtCaptured
+  $CC59 >TxtCaptured
+  $CCC9 <BeamPalettes
+  $CCCB >BeamPalettes
+  $CCE6 <BeamPalettes
+  $CCEB >BeamPalettes
+  $CCF5 <BeamTiles
+  $CCF9 >BeamTiles
+  $CD8A <AttrBossNotHit
+  $CD8C >AttrBossNotHit
+  $CE54 <TxtCursor1
+  $CE56 >TxtCursor1
+  $CE5B <TxtCursor2
+  $CE5D >TxtCursor2
+  $CE61 <TxtCursor2
+  $CE63 >TxtCursor2
+  $CE68 <TxtCursor1
+  $CE6A >TxtCursor1
+  $CEB8 <TxtStart
+  $CEBA >TxtStart
+  $CECA <TxtStart
+  $CECC >TxtStart
+  $CF55 <TxtGameOver
+  $CF57 >TxtGameOver
+  $CF77 <ResultTexts
+  $CF7B >ResultTexts
+  $CFF3 <AttrMessage
+  $CFF5 >AttrMessage
+  $CFFD <TxtReady
+  $CFFF >TxtReady
+  $D00C <TxtReady
+  $D00E >TxtReady
+  $D05C <TxtStage
+  $D05E >TxtStage
+  $D09C <TxtChallenge
+  $D09E >TxtChallenge
+  $D0C9 <TxtChallenge
+  $D0CB >TxtChallenge
+  $D0FC <AttrPerfect
+  $D0FE >AttrPerfect
+  $D113 <AttrNoPerfect
+  $D115 >AttrNoPerfect
+  $D11A <TxtNumberOfHits
+  $D11C >TxtNumberOfHits
+  $D14A <TxtSpecialBonus
+  $D14C >TxtSpecialBonus
+  $D168 <TxtPerfect
+  $D16A >TxtPerfect
+  $D174 <TxtPerfect
+  $D176 >TxtPerfect
+  $D180 <TxtBonus
+  $D182 >TxtBonus
+  $D1DD <TxtPerfect
+  $D1DF >TxtPerfect
+  $D1E4 <AreaNumberOfHits
+  $D1E6 >AreaNumberOfHits
+  $D1F0 <TxtSpecialBonus
+  $D1F2 >TxtSpecialBonus
+  $D1F7 <AreaBonus
+  $D1F9 >AreaBonus
+  $D203 <AttrGame
+  $D205 >AttrGame
+  $D223 <TxtHundreds
+  $D225 >TxtHundreds
+  $D279 <TxtPlayer
+  $D27B >TxtPlayer
+  $D2AE <TitlePackets
+  $D2B2 >TitlePackets
+  $D2E4 <TitlePalettes
+  $D2E7 >TitlePalettes
+  $D2EE <TitlePalettes
+  $D2F0 >TitlePalettes
+  $D45D <AttrBossHit
+  $D45F >AttrBossHit
+  $D520 <SlotTileOfs
+  $D524 >SlotTileOfs
+  $D66F <AttrBossHit
+  $D671 >AttrBossHit
+  $D676 <AttrBossNotHit
+  $D678 >AttrBossNotHit
+  $D8AF <EnterPaths
+  $D8B3 >EnterPaths
+  $E3FE <TxtCaptured
+  $E400 >TxtCaptured
+
+Raw operands (outside RAM/registers/ROM):
+
+CDL anomalies (code flag on bytes that do not decode):

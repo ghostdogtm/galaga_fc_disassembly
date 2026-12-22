@@ -1,0 +1,1126 @@
+P:0:Reset
+P:2:Restart:after a game over, with the RAM cleared again
+P:A:Restart_waitVblank
+P:1C:Restart_clearAll
+P:1E:Restart_clear
+P:26:Restart_clearByte
+P:44:Restart_scoresKept
+P:75:Restart_frame
+P:79:Restart_waitNmi
+P:89:Restart_readState
+P:AB:Restart_unpause
+P:B3:Restart_blankText
+P:BD:Restart_runGame
+P:C2:Restart_drawSprites
+P:C8:Nmi
+P:EB:Nmi_done
+P:F1:WaitFrame:the game task sleeps until the next frame
+P:F5:SwitchTask:A = $C0: main loop -> game task, 0 ... : back. The stack pointers are swapped through savedSP
+P:103:InitTask
+P:115:TaskStart
+P:117:QueuePacket:X, A = address of a packet (address, length, tiles)
+P:11A:QueuePacketPtr:ptr = address of the packet
+P:12D:BlankPacket:X, A = packet: writes spaces to its place on the screen
+P:13E:BlankArea:A, X = VRAM address, Y = number of tiles
+P:144:BlankTiles:vramAddr, vramLen
+P:149:BlankTiles_loop
+P:156:WriteTileBuf:vramLen tiles of tileBuf to vramAddr
+P:15C:WriteTiles:A, X = address of the tiles, Y = number
+P:15F:WriteTilesPtr
+P:164:WriteTilesPtr_loop
+P:174:WriteNumber:A, X = address of the digits, Y = number, padZeros = zeros that may become spaces
+P:177:WriteNumberPtr
+P:17C:WriteNumberPtr_loop
+P:18C:FlushIfOff:without NMI updates the packet is written at once
+P:190:RtsVram
+P:191:QueuePackets:tmp06 packets that follow each other, from ptr on
+P:1A7:QueuePackets_skip
+P:1AA:DigitOrSpace
+P:1B7:DigitOrSpace_skip
+P:1BB:DigitOrSpace_skip2
+P:1BD:SetLenPtr
+P:1BF:SetPtr
+P:1C4:StartPacket:address of a packet in vramQueue and its header
+P:1EA:WriteVramQueue:in NMI: the packets of vramQueue -> PPU
+P:1F4:WriteVramQueue_packet
+P:214:WriteVramQueue_tile
+P:232:ClearVramQueue
+P:23B:ClearScreens
+P:242:ClearScreen:X = high byte of the name table
+P:258:ClearScreen_loop
+P:262:BlankRows:padZeros rows of vramLen tiles
+P:270:BlankRows_skip
+P:275:WritePpuRegs
+P:28A:ScreenOff
+P:29D:ScreenOff_loop
+P:2AD:ScreenOn
+P:2BC:LoadColours:attributes and palette
+P:2CB:LoadPalette
+P:2D2:ReadPads
+P:2DC:ReadPads_pad
+P:2E0:ReadPads_button
+P:2EC:ReadPads_notPressed
+P:301:JumpTable:A = index in the table of addresses behind the JSR; does not return there
+P:317:Random:A = random number
+P:32C:Random_carryClear
+P:32E:Random_shiftIn
+P:330:Random_mix
+P:335:CountShot
+P:339:CountHit
+P:33B:CountDecimal
+P:345:HitRatio:shotsHit / shotsFired as four digits in tileBuf, by repeated subtraction
+P:34B:HitRatio_load
+P:362:HitRatio_subtract
+P:369:HitRatio_keepRest
+P:377:HitRatio_nextDigit
+P:379:HitRatio_shiftRest
+P:38E:HitRatio_rts
+P:38F:SubtractDigits:difference = remainder - divisor, carry clear = negative
+P:392:SubtractDigits_digit
+P:39B:SubtractDigits_noBorrow
+P:3A1:IncDecimal:ptr, digits = number of digits
+P:3A4:IncDecimalY
+P:3A5:IncDecimalY_digit
+P:3B5:IncDecimalY_store
+P:3B8:DecDecimal
+P:3BC:DecDecimal_digit
+P:3CA:DecDecimal_store
+P:3CD:SwapPlayers:state of the player and of the formation
+P:3CF:SwapPlayers_swapPage
+P:3E2:SwapPlayers_swapState
+P:3FB:ShiftRight4:signed
+P:402:ShiftRight4_skip
+P:409:Direction:aimDir = direction from (fromY, fromX) to (targetY, targetX)
+P:41B:Direction_dxPositive
+P:42D:Direction_dyPositive
+P:43C:Direction_ordered
+P:459:Direction_lookUp
+P:45F:DirectionToShip:aimDirDown
+P:477:DirectionToShip_checkLast
+P:47D:DirectionToShip_store
+P:480:DirectionTable
+P:4A0:ClearObjects:ship, enemies, bullets, shots, explosions
+P:4EF:ClearRecords
+P:4F1:ClearRecords_loop
+P:500:BuildOam
+P:550:BuildOam_drawEnemies
+P:55F:BuildOam_drawStars
+P:567:BuildOam_signReady
+P:584:BuildOam_star
+P:5A1:BuildOam_slowStar
+P:5C3:BuildOam_nextStar
+P:5CA:BuildOam_hideRest
+P:5D3:BuildOam_rts
+P:5D4:DrawEnemies:from the first or from the last one in turns: with too many sprites they flicker
+P:5E5:DrawObjects:objCount objects from objPtr on
+P:5F4:DrawObjectsBack
+P:5F8:DrawObjectsBack_loop
+P:607:DrawObject
+P:612:DrawObject_rts
+P:613:DrawObject_visible
+P:640:DrawObject_setLayout
+P:65A:DrawObject_mirrored
+P:65E:DrawObject_nextTile
+P:661:DrawObject_setRight
+P:663:DrawObject_setPosition
+P:673:DrawObject_inFront
+P:67B:DrawObject_spinner
+P:693:DrawBosses:bosses of the formation that need another palette
+P:69C:DrawBosses_boss
+P:6A4:DrawBosses_next
+P:6A7:DrawBosses_rts
+P:6A8:DrawBoss
+P:6C9:DrawBoss_setTile
+P:6D1:DrawShots
+P:6E0:DrawShot
+P:6ED:DrawShot_rts
+P:6EE:DrawShot_visible
+P:710:DrawExplosions
+P:71C:DrawExplosions_explosion
+P:725:DrawExplosions_next
+P:731:DrawExplosion
+P:74A:DrawExplosion_remove
+P:750:DrawExplosion_showScore
+P:76C:DrawExplosion_frame1
+P:776:DrawExplosion_frame2
+P:77E:DrawExplosion_setPalette
+P:782:DrawExplosion_drawSmall
+P:790:DrawExplosion_frame3
+P:794:DrawExplosion_frame4
+P:796:DrawExplosion_drawBig
+P:7A8:DrawShipExplosion
+P:7C6:DrawShipExplosion_rts
+P:7C7:DrawShipExplosion_frame1
+P:7CB:DrawShipExplosion_frame2
+P:7CF:DrawShipExplosion_frame3
+P:7D3:DrawShipExplosion_frame4
+P:7D5:DrawShipExplosion_draw
+P:7EA:DrawBlock32:32x32 pixels: one quarter and its mirror images
+P:855:DrawPair
+P:85D:DrawPairSwapped
+P:865:DrawTwo:sprTile, and sprTile2 8 pixels to the right
+P:876:DrawMirrored:sprTile and its mirror image
+P:886:DrawSprite:one 8x16 sprite
+P:8A6:DrawSprite_rts
+P:8A7:DrawSprite_skip
+P:8AB:AddScore:scoreIndex
+P:8AF:AddScore_rts
+P:8B0:AddScore_inGame
+P:8C2:AddScore_player2
+P:8C4:AddScore_add
+P:8CB:AddScore_digit
+P:8D7:AddScore_noCarry
+P:8EE:AddScore_compare
+P:8FD:AddScore_notHigher
+P:900:AddScore_copy
+P:902:AddScore_copyDigit
+P:90B:AddScore_checkExtraShip
+P:920:AddScore_laterShip
+P:929:AddScore_setNext
+P:937:DrawHud:side panel: titles and scores
+P:957:DrawPlayerNames
+P:960:DrawPlayerNames_draw
+P:96D:BlinkPlayerName:"1UP" or "2UP" of the player whose turn it is
+P:98C:BlinkPlayerName_turnOf1
+P:993:BlinkPlayerName_blink1up
+P:997:BlinkPlayerName_blink
+P:9A1:BlinkPlayerName_blank
+P:9A5:UpdateScores:while a bonus is counted
+P:9AC:UpdateHud
+P:9C2:RtsScore
+P:9C3:DrawPlayerScore
+P:9CE:DrawTitleScores
+P:9DE:DrawTitleScores_skip
+P:A01:DrawScore1
+P:A09:DrawScore1At
+P:A0F:DrawScore2
+P:A17:DrawScore2At
+P:A1D:DrawHighScore
+P:A25:DrawHighScoreAt
+P:A29:DrawScore:from 1000000 points on the line below shows a ship for every million, from 7000000 on "HERO n"
+P:A3A:DrawScore_allDigits
+P:A4C:DrawScore_millions
+P:A5C:DrawScore_lineBelow
+P:A6F:DrawScore_clear
+P:A78:DrawScore_shipIcon
+P:A82:DrawScore_hero
+P:A86:DrawScore_heroText
+P:A91:ClearBadges
+P:AA2:DrawBadgesNow
+P:AA6:DrawBadgesNow_badge
+P:AB3:UpdateBadges:one badge every 8 frames
+P:ABB:DrawNextBadge
+P:ABF:RtsBadges
+P:AC0:BadgeStep
+P:AD2:BadgeStep_stageNumber
+P:AF6:BadgeStep_next
+P:B03:BadgeStep_findBadge
+P:B0E:BadgesDone
+P:B13:DrawBadge
+P:B1F:DrawBadge_place
+P:B38:DrawBadge_sameRow
+P:B56:DrawBadgeHalf
+P:B6B:DrawLives
+P:B79:DrawLives_drawIcons
+P:B7B:DrawLives_icon
+P:B89:DrawLives_rts
+P:B8A:LoseLife
+P:BA8:GainLife
+P:BB2:GainLife_increase
+P:BC1:GainLife_show
+P:BCA:DrawLivesNumber
+P:BDE:BlankLife
+P:BE6:DrawLife
+P:BED:DrawLifeTiles
+P:C10:DrawLifeTiles_lowerHalf
+P:C1D:DrawLifeTiles_write
+P:C20:ClearLives
+P:C32:LifeOffsets:VRAM offset of each ship
+P:C38:UpdateBeam
+P:C5E:UpdateBeam_rts
+P:C5F:UpdateBeam_active
+P:C68:BeamStates
+P:C70:BeamStart
+P:C8D:BeamGrow:also BEAM_HOLD, from full size: waits a last time
+P:CB3:BeamShrink
+P:CC0:BeamShrink_gone
+P:CD0:BeamFull
+P:CDA:BeamColours
+P:CE3:BeamColours_setPalette
+P:CF0:BeamRowAddress
+P:D1A:BeamRowAddress_skip
+P:D1F:ClearScores
+P:D2B:ClearScores_loop
+P:D30:InitPlayers
+P:D3A:InitPlayer
+P:D3E:InitPlayer_clearPage
+P:D46:InitPlayer_clearState
+P:D65:NextStage
+P:D84:NextStage_loop
+P:D95:NextChallenge
+P:D9C:IncStage
+P:DB3:IncStage_skip
+P:DB7:TitleScreen:start of the game task: title, demo
+P:DC3:TitleScreen_scroll
+P:DD6:TitleScreen_title
+P:DE0:TitleScreen_menu
+P:DE6:TitleScreen_menuFrame
+P:E00:TitleScreen_drawCursor
+P:E20:TitleScreen_demoShip
+P:E23:TitleScreen_demoFrame
+P:E3B:TitleScreen_demoEnding
+P:E42:TitleScreen_demoShipLost
+P:E4F:DrawCursor
+P:E61:DrawCursor_second
+P:E6C:DrawCursor_blankOther
+P:E6F:StartGame
+P:E82:GameLoop
+P:E8B:GameCheck
+P:E92:GameCheck_checkShip
+P:E9E:GameCheck_continue
+P:EA1:StartPlayer:first turn of a player
+P:EC2:StartPlayer_waitMusic
+P:EE0:ShipIsLost
+P:EFC:ShipIsLost_lost
+P:F0B:ShipIsLost_nextShip
+P:F0E:ShipIsLost_resume
+P:F11:ShipIsLost_lastShip
+P:F14:ShipIsLost_restart
+P:F1D:ShipIsLost_twoPlayers
+P:F2A:ShipIsLost_otherPlayer
+P:F45:ShipIsLost_hasShips
+P:F52:GameOver:also the page with the results
+P:FDF:GameOver_waitResults
+P:FED:GameOver_leave
+P:FFD:GetReady
+P:1016:NewShip
+P:1033:StageCleared:next stage, results of a challenging stage
+P:1046:StageCleared_rts
+P:1047:StageCleared_cleared
+P:1080:StageCleared_waitBadges
+P:1099:StageCleared_challenge
+P:10BF:StageCleared_challengeBadges
+P:10D0:StageCleared_challengeFrame
+P:1103:StageCleared_notPerfect
+P:1117:StageCleared_showHits
+P:1140:StageCleared_blinkPerfect
+P:1163:BlinkPerfect
+P:117B:ShowBonus
+P:118B:CountBonus
+P:119E:CountBonus_count
+P:11CF:CountBonus_done
+P:1210:DrawBonus
+P:122A:RunFrames:A = number of frames the game goes on without the stage logic
+P:1237:RtsGame
+P:1238:UpdateObjects:everything that moves
+P:125C:CheckPause
+P:1273:CheckPause_rts
+P:1274:DrawPlayerNumber
+P:1293:BlankPlayerNumber
+P:129C:DrawTitle
+P:12CF:FlashTitle:the logo changes its green four times, then rests
+P:12EE:TitlePalette
+P:12F5:DrawGameScreen
+P:1322:UpdateFormation:one part (row or pair of rows) every second frame
+P:132C:UpdateFormation_rts
+P:132D:UpdateFormation_update
+P:134D:UpdateFormation_setPhase
+P:135E:UpdateFormation_sounds
+P:1370:UpdateFormation_secondSound
+P:1373:UpdateFormation_soundDone
+P:1376:UpdateFormation_breathe
+P:1391:UpdateFormation_setBreath
+P:13AF:UpdateFormation_draw
+P:13B7:UpdateFormation_drawRow
+P:13D8:UpdateFormation_blank
+P:13E5:UpdateFormation_bosses
+P:13FE:UpdateFormation_bossTile
+P:1404:UpdateFormation_boss
+P:1412:UpdateFormation_noBoss
+P:141C:UpdateFormation_bossesBreathe
+P:143D:UpdateFormation_countKinds
+P:1449:UpdateFormation_notHit
+P:144B:UpdateFormation_nextCount
+P:1457:UpdateFormation_checkMajority
+P:146A:UpdateFormation_kindNotHit
+P:146C:UpdateFormation_setKind
+P:1472:UpdateFormation_clearSprites
+P:1480:UpdateFormation_wholeBoss
+P:1494:UpdateFormation_wholeSprite
+P:1498:UpdateFormation_freeSprite
+P:14A4:UpdateFormation_nextWhole
+P:14AE:UpdateFormation_halfTiles
+P:14B6:UpdateFormation_halfBoss
+P:14CA:UpdateFormation_leftEdge
+P:14CC:UpdateFormation_setLeft
+P:14D5:UpdateFormation_halfSprite
+P:14D9:UpdateFormation_freeSprite2
+P:14E5:UpdateFormation_rightEdge
+P:14EF:UpdateFormation_nextHalf
+P:1505:UpdateFormation_writeBosses
+P:1508:UpdateFormation_otherRows
+P:151A:UpdateFormation_setTiles
+P:152E:UpdateFormation_enemy
+P:1548:UpdateFormation_nextEnemy
+P:1551:WriteTwoRows:tileBuf, and below it the lower halves (tile + 1)
+P:1562:WriteTwoRows_lower
+P:156B:WriteTwoRows_nextTile
+P:1571:LeaveFormation:A = slot
+P:1588:LeaveFormation_kindFound
+P:1591:JoinFormation:A = slot, + BOSS_NOT_HIT for a boss that was not hit
+P:15A2:JoinFormation_add
+P:15B4:JoinFormation_kindFound
+P:15BA:QueueSlot
+P:15C7:RtsFormation
+P:15C8:RedrawSlots:at most two per frame
+P:15CE:RedrawSlot
+P:15E6:RedrawSlot_notBoss
+P:1615:RedrawSlot_bees
+P:1617:RedrawSlot_setTiles
+P:1647:RedrawSlot_blank
+P:1650:RedrawSlot_attributes
+P:1656:WriteBossAttrs
+P:1667:SetBossColours
+P:1676:SetBossColours_skip
+P:167D:RemoveBossSprite
+P:1685:BlankBossSlot
+P:1687:BlankBossSlot_findSprite
+P:16B8:BlankBossSlot_halfTiles
+P:16C7:BlankBossSlot_setLeft
+P:16D8:BlankBossSlot_setRight
+P:16DD:BossSlot
+P:1720:BossSlot_halfTiles
+P:172F:BossSlot_setLeft
+P:1740:BossSlot_setRight
+P:1742:WriteThreeTiles
+P:174C:AddBossSprite
+P:174E:AddBossSprite_findFree
+P:175C:TopRowSlot
+P:1766:TopRowSlot_entering
+P:177F:TopRowSlot_draw
+P:1789:TopRowSlot_setTiles
+P:178F:WriteSlot
+P:1792:NextRedraw
+P:17A1:RtsRedraw
+P:17A2:DarkenBoss:A = slot of a boss that was hit
+P:17B0:DarkenBoss_setMask
+P:17B8:DarkenBoss_mask
+P:17C8:QueueBossAttrs
+P:17CF:BossSlotX
+P:17DA:BossSlotX_breathing
+P:17E5:SlotX:A = slot -> A = x
+P:1803:SlotY:A = slot -> A = y
+P:1809:AimAtSlotX:never used
+P:1813:SlotPosition:A = slot -> targetY, targetX
+P:1820:InitChallenge
+P:182A:InitChallenge_store
+P:1838:InitChallenge_fillTypes
+P:1865:InitChallenge_setBonus
+P:186F:ChallengeBonus:score for a complete group: challenging stages 1-2, 3-4, 5-6, later ones
+P:1873:InitStage
+P:1875:InitStage_loop
+P:189B:InitEnter:X = row of EnterIntervals and EnterPaths
+P:18C7:InitEnter_loop
+P:18CD:UpdateStage
+P:18D3:StagePhases
+P:18DB:EnterDone
+P:18E5:PhaseEnter:EnterScript: enemies in pairs, waves
+P:18EC:PhaseEnter_waveEnd
+P:18F3:PhaseEnter_rts
+P:18F4:PhaseEnter_waveGone
+P:1911:PhaseEnter_setDelay
+P:1931:PhaseEnter_waitEnemy
+P:193C:PhaseEnter_enemyDue
+P:1940:PhaseEnter_next
+P:196C:PhaseEnter_extra
+P:197E:PhaseEnter_useExtra
+P:1981:PhaseEnter_enter
+P:1993:PhaseEnter_stepDone
+P:1998:EnterEnemy
+P:19A9:RtsWaves
+P:19AA:PhaseAttack
+P:19BF:PhaseFinal:the same without a limit for the flying enemies
+P:19DE:PhaseFinal_findEnemy
+P:19EE:PhaseFinal_transform
+P:1A23:TransformTypes
+P:1A26:TransformPaths
+P:1A29:AttackBoss:also butterflies and bees
+P:1A3B:AttackBoss_findBoss
+P:1A49:AttackBoss_noBoss
+P:1A4C:AttackBoss_bossFound
+P:1A73:AttackBoss_dive
+P:1A8F:AttackBoss_escort
+P:1AB6:AttackBoss_nextEscort
+P:1ABC:AttackBoss_escortsDone
+P:1AC6:AttackBoss_bossDone
+P:1ACC:AttackBoss_others
+P:1ADD:AttackBoss_butterflyDue
+P:1ADF:AttackBoss_findButterfly
+P:1AEE:AttackBoss_butterflyFound
+P:1B01:AttackBoss_bees
+P:1B0D:AttackBoss_beeDue
+P:1B0F:AttackBoss_findBee
+P:1B1E:AttackBoss_beeFound
+P:1B31:ClearNewObj
+P:1B35:ClearNewObj_loop
+P:1B3B:LaunchByColumn:from slot newObj+slot; the left half flies mirrored
+P:1B47:LaunchByColumn_checkType
+P:1B4D:LaunchArmed:with bullets
+P:1B52:LaunchFromSlot
+P:1B69:PlaceEnemy:in the first free object
+P:1B6E:PlaceEnemy_loop
+P:1B7A:PlaceObject:Y = object
+P:1B82:PlaceObject_loop
+P:1B8E:UpdateEnemies
+P:1B9C:UpdateEnemies_setFirst
+P:1B9E:UpdateEnemies_enemy
+P:1BA7:UpdateEnemies_next
+P:1BB3:UpdateEnemy
+P:1BB6:DoBehaviour
+P:1BBF:Behaviours
+P:1BD9:BehPath
+P:1BEC:MoveObject:one frame with its speed and direction
+P:1C37:MoveObject_rts
+P:1C38:PathStep
+P:1C46:PathNext
+P:1C51:PathNext_highBit
+P:1C5B:PathNext_turnLeft
+P:1C68:PathNext_clockwise
+P:1C6F:PathNext_turnRight
+P:1C7C:PathNext_setDir
+P:1C7E:PathNext_addTime
+P:1C91:PathNext_setTime
+P:1C96:PathNext_repeatOrCommand
+P:1CA4:PathNext_command
+P:1CAB:PathCommands
+P:1CC7:PathX
+P:1CD7:PathX_notMirrored
+P:1CDF:PathY
+P:1CE8:PathDir
+P:1CF9:PathDir_setDir
+P:1CFF:PathSpeed
+P:1D08:PathFaster
+P:1D13:PathFaster_store
+P:1D15:ToPathNext
+P:1D18:PathSlower
+P:1D23:PathSlower_store
+P:1D25:ToPathNext2
+P:1D28:PathMaxSpeed
+P:1D35:PathStageSpeed
+P:1D41:PathStageSpeed_setSpeed
+P:1D47:PathAppear
+P:1D50:PathAppear_aboveSlot
+P:1D5A:PathAppear_escort
+P:1D70:PathAppear_escortRight
+P:1D77:PathAppear_attack
+P:1D8D:PathAppear_randomX
+P:1D97:PathAppear_setX
+P:1DA2:PathJoin
+P:1DAB:PathJoin_skip
+P:1DB1:PathBehaviour
+P:1DB4:SetBehaviour
+P:1DC1:PathGoto
+P:1DD0:ToPathNext3
+P:1DD3:PathTwin1
+P:1DD7:PathTwin2
+P:1DD9:CopyTwin
+P:1DE0:CopyTwin_loop
+P:1DF0:BehTransform:the bee blinks between its old and its new shape
+P:1E1B:BehTransform_transformed
+P:1E31:BehSettle:the last pixels to the slot, then upright
+P:1E47:BehSettle_column
+P:1E5B:BehSettle_stepLeft
+P:1E5D:BehSettle_setX
+P:1E69:BehSettle_ownRow
+P:1E6C:BehSettle_setRow
+P:1E7D:BehSettle_stepUp
+P:1E7F:BehSettle_setY
+P:1E88:BehSettle_rotate
+P:1E9E:BehSettle_turnLeft
+P:1EA3:BehSettle_setDir
+P:1EA8:BehSettle_rts
+P:1EA9:BehSettle_upright
+P:1EBE:BehSettle_join
+P:1EC6:BehSettle_captive
+P:1ECF:AimAtShip
+P:1EDF:BehTurnToShip
+P:1EFF:BehTurnToShip_turnLeft
+P:1F04:BehTurnToShip_aimed
+P:1F0E:BehFlyOutKept:leaves, but still counts as an enemy
+P:1F1A:BehFlyToSlot
+P:1F33:BehFlyToSlot_findBoss
+P:1F3D:BehFlyToSlot_bossFound
+P:1F4A:BehFlyToSlot_ownSlot
+P:1F51:BehFlyToSlot_aim
+P:1F62:BehFlyToSlot_far
+P:1F76:BehFlyToSlot_absolute
+P:1F7F:BehFlyToSlot_shortWay
+P:1F9B:BehFlyToSlot_turnLeft
+P:1FA3:BehFlyToSlot_setDir
+P:1FAA:BehFlyToSlot_almost
+P:1FC1:BehFlyToSlot_direct
+P:1FC8:BehFlyOut
+P:1FDA:BehFlyOut_gone
+P:1FDD:BehRemove
+P:1FE6:RtsEnemies
+P:1FE7:BehCaptiveGone
+P:1FF0:BehStartBeam
+P:2014:RtsBeam
+P:2015:BehWaitBeam
+P:201B:BehWaitY
+P:202A:ResumePath
+P:2038:RtsPath
+P:2039:LoadPathPtr
+P:204A:NextPathByte
+P:205B:PeekPathByte
+P:2065:SkipPathByte
+P:206F:PrevPathByte
+P:2079:UpdateShots
+P:2097:UpdateShots_buttons
+P:20A9:UpdateShots_held
+P:20B1:UpdateShots_fire
+P:20C3:UpdateShots_freeShot
+P:20E9:UpdateShots_fired
+P:20F1:UpdateShots_move
+P:20F8:MoveShot
+P:2112:MoveShot_remove
+P:2117:MoveShot_second
+P:2131:MoveShot_rts
+P:2132:MoveShotAxis
+P:214C:ShotVectors:5 pixels per frame, fraction 1/16; y from the direction, x from the direction + 6
+P:216C:UpdateBullets
+P:2174:UpdateBullets_mayFire
+P:21BB:UpdateBullets_findFree
+P:21C8:UpdateBullets_noShot
+P:21CB:UpdateBullets_fire
+P:21E9:UpdateBullets_move
+P:21EB:UpdateBullets_bullet
+P:2218:UpdateBullets_next
+P:2222:UpdateBullets_remove
+P:222B:UpdateShip
+P:2230:ShipStates
+P:2242:ShipSingle
+P:227C:ShipMove
+P:2280:ShipMoveTo:shipMaxX = limit
+P:229E:ShipMoveTo_demoButtons
+P:22A6:ShipMoveTo_move
+P:22C2:RtsShip
+P:22C3:ShipRight
+P:22D4:ShipRight_checkLimit
+P:22DB:ShipRight_rts
+P:22DC:ShipLeft
+P:22EA:ShipLeft_checkLimit
+P:22F1:RtsShip2
+P:22F2:ShipFallBack
+P:22FA:ShipFallBack_fall
+P:231B:BeamBroken
+P:2324:ShipInBeam
+P:233D:ShipInBeam_moveRight
+P:2340:ShipInBeam_pull
+P:2358:ShipInBeam_rts
+P:2359:ShipInBeam_atTop
+P:238F:ShipCaptured
+P:23C1:ShipCaptured_rts
+P:23C2:ShipCaptured_fallBack
+P:23C8:ShipCaptured_copy
+P:23DC:ShipCaptured_bossGone
+P:23F3:ShipCaptured_reachedTop
+P:2405:ShipHeld:the captured ship follows its boss, the next ship plays
+P:2420:ShipHeld_bossFlies
+P:242D:ShipHeld_searchBoss
+P:242F:ShipHeld_enemy
+P:243B:ShipHeld_nextEnemy
+P:2447:ShipHeld_follow
+P:245F:ShipHeld_bossShot
+P:246B:ShipHeld_clear
+P:247F:ShipRescued
+P:2491:ShipRescued_started
+P:24A8:ShipRescued_countDown
+P:24AB:ShipRescued_spin
+P:24B6:ShipDual
+P:24CC:ShipDocking
+P:24DB:ShipDocking_moveLeft
+P:24E1:ShipDocking_inPlace
+P:24E9:ShipDocking_align2
+P:24F6:ShipDocking_moveLeft2
+P:24FA:ShipDocking_lower2
+P:2505:ShipDocking_docked
+P:2513:ShipDocking_shipLost
+P:2515:ShipDocking_copy
+P:252E:SpinShip
+P:253A:SpinShip_setDir
+P:253E:SpinShip2
+P:254A:SpinShip2_setDir
+P:254E:CheckShots
+P:2556:CheckShots_shot
+P:2577:CheckShots_next
+P:258C:JoinShots:a shot of the dual ship that hit takes the other one with it
+P:2598:RtsJoin
+P:2599:CheckShot
+P:25A3:CheckShot_setFirst
+P:25A5:CheckShot_enemy
+P:25C7:CheckShot_nextEnemy
+P:25DD:CheckShot_row
+P:25F6:CheckShot_rts
+P:25F7:CheckShot_rowHit
+P:2609:CheckShot_columns
+P:2613:CheckShot_column
+P:262D:CheckShot_nextColumn
+P:2639:CheckShot_rts2
+P:263A:CheckShot_bosses
+P:263E:CheckShot_boss
+P:2658:CheckShot_nextBoss
+P:265E:CheckShot_rts3
+P:265F:HitObject
+P:2662:KillObject:objIndex = offset from ship2
+P:2672:KillObject_dispatch
+P:2676:HitHandlers
+P:2682:HitCaptive
+P:2699:HitBoss:first hit
+P:26AA:HitBossAgain
+P:26D6:HitBossAgain_freeCaptive
+P:26F1:BossScores:without, with one, with two escorts
+P:26F4:HitButterfly
+P:2706:HitBee
+P:2718:HitOther
+P:2721:CountGroup:challenging stage
+P:2742:RemoveEnemy
+P:274C:RemoveEnemy_notCounted
+P:274F:ExplodeObject
+P:2770:ExplodeObject_setScore
+P:2777:HitFormationBoss
+P:279C:HitFormationBoss_count
+P:279F:HitFormationTop
+P:27A3:HitFormation
+P:27DF:HitFormation_butterfly
+P:27E3:HitFormation_boss
+P:27E7:NewExplosion:at hitY, hitX
+P:27F2:NewExplosion_setSlot
+P:280A:FormationScores:by row
+P:280F:CheckShip:bullets and enemies against the ship
+P:2818:CheckShip_rts
+P:2819:CheckShip_alive
+P:282F:CheckShip_setWidth
+P:2844:CheckShip_bullet
+P:2865:CheckShip_nextBullet
+P:2884:CheckShip_setFirst
+P:2886:CheckShip_enemy
+P:28A7:CheckShip_nextEnemy
+P:28B3:CheckShip_enemyHit
+P:28C0:CheckShip_kill
+P:28C6:CheckShip_bulletHit
+P:28D0:CheckShip_shipHit
+P:28E7:CheckShip_explodeHalf
+P:28FE:CheckShip_rightHalf
+P:2904:CheckShip_single
+P:292F:CheckShip_rts2
+P:2930:LoadRank
+P:293A:LoadRank_setRank
+P:294B:LoadRank_param
+P:297B:LoadTwoParams
+P:2992:UpdateDifficulty
+P:29A4:UpdateDifficulty_newSecond
+P:29A9:UpdateDifficulty_intervals
+P:29BE:UpdateDifficulty_setIntervals
+P:29D5:UpdateDifficulty_setDivers
+P:29F6:UpdateDifficulty_setShots
+P:2A03:RankParams
+P:2AA3:BeeIntervals
+P:2AC1:ButterflyIntervals
+P:2ADF:MaxDiversTable
+P:2B07:DiveShotsTable
+P:2B27:BossIntervals
+P:2B33:InitSound
+P:2B3D:StopSounds
+P:2B49:StopSounds_track
+P:2B5B:StopSounds_next
+P:2B61:UpdateSound
+P:2B6B:UpdateSound_pauseOnly
+P:2B6D:UpdateSound_start
+P:2B83:UpdateSound_track
+P:2B98:UpdateSound_write
+P:2BB3:UpdateSound_register
+P:2BBE:UpdateSound_nextTrack
+P:2BC9:UpdateSound_counted
+P:2BCF:UpdateSound_silence
+P:2BE1:UpdateSound_nextChannel
+P:2BF4:TrackLoop
+P:2C05:TrackLoop_playing
+P:2C10:NextTrack
+P:2C1B:NextTrack_skip
+P:2C24:StartTrack
+P:2C5A:ContinueTrack
+P:2C5D:ReadSong
+P:2C80:ReadSong_octave
+P:2C87:ReadSong_setPeriod
+P:2CA3:ReadSong_startLength
+P:2CAD:ReadSong_setLength
+P:2CB5:ReadSong_command
+P:2CBA:SoundCommands
+P:2CDE:CmdEnd
+P:2CEC:CmdDuty
+P:2CFE:CmdEnvelope
+P:2D10:CmdVolume
+P:2D22:CmdSweep
+P:2D2C:CmdLength
+P:2D36:CmdControl
+P:2D40:CmdLoopReset
+P:2D44:CmdLoopReset_loop
+P:2D4C:CmdLoop1
+P:2D50:CmdLoop2
+P:2D53:CmdLoop3
+P:2D55:CountLoop
+P:2D64:CmdExit1
+P:2D68:CmdExit2
+P:2D6B:CmdExit3
+P:2D6D:CountExit
+P:2D7C:CmdNth1
+P:2D80:CmdNth2
+P:2D83:CmdNth3
+P:2D85:CountNth
+P:2D94:SkipJump
+P:2DA0:CmdJump
+P:2DAA:LoadSongPtr
+P:2DB9:NextSongByte
+P:2DC9:StopSound:A = SND_*
+P:2DD5:StopSound_skip
+P:2DDE:StopSound_skip2
+P:2DE7:NotePeriods:A, A#, B, C ... G#; octave n is the period shifted right n times. C# is not exact ($0643, exact is $064E)
+P:2DFF:Songs
+P:2E4D:SongBadge
+P:2E56:SongPause
+P:2E64:SongResultEcho:SongStart1, 12 frames later on the other channel
+P:2E6E:SongStart1
+P:2EB7:SongStart2
+P:2EBB:@part04
+P:2ED0:@part19
+P:2EF9:SongStart3
+P:2F24:SongPerfect1:ends in the middle of SongDive
+P:2F64:SongDive
+P:2F92:SongPerfect2
+P:2F97:@part05
+P:2FBA:SongPerfect3
+P:2FBF:@part05
+P:2FE5:SongTransform
+P:2FEB:@part06
+P:2FF0:@part0B
+P:2FF6:SongChallenge1
+P:3005:SongChallenge2
+P:3014:SongChallenge3
+P:3023:SongBeam
+P:3028:@part05
+P:3032:SongShipPulled
+P:3037:@part05
+P:3041:SongBee
+P:3065:SongButterfly
+P:307B:SongBossKilled
+P:30AC:SongBossHit
+P:30BF:SongExtraLife1
+P:30CC:SongExtraLife2
+P:30D9:SongCaptiveLost1
+P:30F9:SongCaptiveLost2
+P:3119:SongCaptiveLost3
+P:312D:SongRescued1
+P:3153:SongRescued2
+P:3179:SongRescued3
+P:319B:SongCaptured1
+P:31C1:SongCaptured2
+P:31E7:SongCaptured3
+P:3209:SongShot
+P:321D:SongExplosion
+P:322C:SongFormation1
+P:323A:SongFormation2
+P:3248:SongResults1
+P:324D:@part05
+P:3279:SongResults2
+P:327D:@part04
+P:32A9:SongResults3
+P:32AD:@part04
+P:32C3:SongBonusCount
+P:32C8:@part05
+P:32CB:PathEnterSide
+P:32DD:PathEnterSideOuter
+P:32F2:PathEnterSideInner
+P:3306:PathEnterTop
+P:3319:PathEnterTopOuter
+P:332E:PathEnterTopInner
+P:3345:PathTrio1
+P:3351:PathTrio3
+P:3363:PathTrio2
+P:3375:PathTrio1Twin:runs on into PathTrio2Twin
+P:337F:PathTrio2Twin
+P:3389:PathTrio3Twin
+P:338D:PathBeeDive:runs on into PathBeeSwoop
+P:339A:PathBeeSwoop:runs on into PathBeeLoop
+P:33AB:PathBeeLoop
+P:33CA:PathButterflyDive:runs on into PathButterflyLoop
+P:33E9:PathButterflyLoop
+P:3442:PathBossDive
+P:345F:PathBossBeam
+P:3478:PathBossLoop
+P:3491:PathBossCapture:back to the formation with the captured ship
+P:349C:PathCaptiveDive:the captured ship without its boss
+P:34B6:PathEscortDive:runs on into PathEscortLoop
+P:34CD:PathEscortLoop
+P:34E9:PathChallenge1A
+P:3504:PathChallenge1B
+P:351F:PathChallenge2A
+P:3538:PathChallenge2B
+P:3547:PathChallenge3B
+P:3562:PathChallenge3A
+P:357D:PathChallenge3C
+P:359D:PathChallenge4B
+P:35C0:PathChallenge4A
+P:35E3:PathChallenge4C
+P:3628:PathChallenge5A
+P:3645:PathChallenge5B
+P:3673:PathChallenge6A
+P:36B5:PathChallenge6B
+P:36F0:PathChallenge7A
+P:3712:PathChallenge7B
+P:3731:PathChallenge8A
+P:3771:PathChallenge8B
+P:37B6:PathChallenge8C
+P:37CF:PathChallenge8D
+P:37E9:InitStars
+P:37ED:InitStars_fixed
+P:37FB:InitStars_random
+P:380D:FixedStars:two constellations of 7 stars, every game shows them
+P:3837:LeftoverBytes:never read
+P:383B:TxtPause
+P:3844:TxtCursor1
+P:3848:TxtCursor2
+P:384C:TxtPlayer
+P:3856:TxtGameOver
+P:3862:TxtStage
+P:386A:TxtReady
+P:3872:TxtStart
+P:387A:TxtChallenge
+P:388E:TxtPerfect
+P:389A:TxtNumberOfHits
+P:38AB:AreaNumberOfHits:only the area, for BlankPacket
+P:38AE:TxtBonus
+P:38B6:TxtSpecialBonus
+P:38C6:Txt10000
+P:38D2:TxtHundreds:behind the number of the bonus
+P:38DB:AreaBonus
+P:38DE:ResultTexts:5 packets
+P:3924:AttrPerfect
+P:3935:AttrNoPerfect
+P:3946:AttrGame
+P:3957:AttrMessage
+P:3960:TxtCaptured
+P:3973:Palette
+P:3996:AttrTables:game screen and title
+P:3A0C:SpriteTiles:by Object::type
+P:3A28:SpinTiles:TYPE_SPINNER: the same three tiles for every direction
+P:3A40:ShotTiles
+P:3A58:RotationTiles:bits 1-5 = offset of the tile, bits 6-7 = flip
+P:3A70:ScoreSprites:400, 500, 800, 1000, 1500, 1600, 2000, 3000
+P:3A71:ScoreSprites2
+P:3A72:ScoreSpritePalettes
+P:3A88:ScoreValues
+P:3ACE:TitleScores:3 packets
+P:3AE5:TxtHighScore:2 packets
+P:3AF4:Txt1up
+P:3AFA:Txt2up
+P:3B00:TxtHero
+P:3B05:Badges
+P:3B06:BadgeTiles
+P:3B1D:TxtStageNumber
+P:3B25:BeamPalettes
+P:3B37:BeamTiles
+P:3B6F:AttrBossNotHit:the top row uses palette 2
+P:3B78:AttrBossHit:palette 0
+P:3B81:TopRowX:x of the bosses while the enemies enter
+P:3B85:PhaseRows:formPhase -> row of SlotTileOfs and SlotXTable
+P:3BA1:SlotTileOfs:for each column: bits 0-2 = tiles to the right, bits 3-7 = shifted tile * 8
+P:3C41:SlotXTable
+P:3CE1:TitlePackets:11 packets: logo, menu, copyright
+P:3D78:TitlePalettes:4 packets
+P:3DA4:ExtraEnemies:per wave
+P:3DBD:EnterTypes:for the 10 columns of EnterPaths
+P:3DC7:ChallengeTypes:by challengeCount & 7
+P:3DCF:EnterPaths:PATH_*, PATH_MIRROR; rows 0-2 = normal stages (enterPattern), 3-10 = challenging stages
+P:3E3D:EnterIntervals
+P:3E53:Intervals1
+P:3E5D:Intervals2
+P:3E67:Intervals3
+P:3E71:Intervals4
+P:3E7B:Intervals5
+P:3E85:Intervals6
+P:3E8F:EnterScript:slot (row, column) of the next enemy, ENTER_EXTRA, ENTER_CAPTIVE, WAVE_END, SCRIPT_END
+P:3ED1:BossOrder
+P:3ED5:BeeOrder:also used for the transformation
+P:3EE9:ButterflyOrder
+P:3EF9:Paths:PATH_*
+P:3F59:TurnSteps:path time per frame: first byte of every block of 32, by speed
+P:3F5A:MoveVectors:blocks of 31: 1.5, 2, 2.5, 3.25 and 4 pixels per frame, fraction 1/16; x = direction + 6
+P:3FA0:BulletVectors:x of a bullet: block 3 (2.5 pixels) + 6
+R:0:ptr:address of the data of a routine
+R:2:vramLen:tiles of a VRAM packet, digits of a number
+R:3:padZeros:leading zeros still to be printed as blanks; rows of an area
+R:4:vramAddr:low, high
+R:6:tmp06:count of packets
+R:7:tmp07
+R:8:tmp08
+R:A:tmp0A
+R:C:tmp0C
+R:D:tmp0D
+R:E:tmp0E
+R:F:tmp0F
+R:10:targetY:the point an object flies to or aims at
+R:11:targetX
+R:12:fromY:where it is now
+R:13:fromX
+R:14:minDiff:Direction: the smaller one of |dx| and |dy|
+R:15:maxDiff:the larger one
+R:16:aimDir:direction from (fromY, fromX) to the target
+R:17:aimDirDown:the same, limited to the three directions that point at the ship
+R:18:tmp18
+R:1A:tmp1A
+R:1B:tmp1B
+R:1C:tmp1C
+R:1D:tmp1D
+R:1E:tmp1E
+R:20:tileBuf:tiles or digits to be written; also the template of a new object and the digits of the division
+R:40:ppuCtrl:copies written to the PPU in NMI
+R:41:ppuMask
+R:42:scrollX
+R:43:scrollY
+R:44:padHeld:buttons of both pads (BTN_*)
+R:46:padPressed:buttons that went down in this frame
+R:48:frameCount:low, high
+R:4A:waitNmi:1 = the main loop waits for NMI
+R:4B:vramOn:1 = packets are queued for NMI, 0 = written at once (screen off)
+R:4E:queueLen:bytes used in vramQueue
+R:4F:queueData:index of the next free byte for packets that are built in vramQueue
+R:50:starMaxX:stars right of it are not drawn (side panel)
+R:51:starScroll:pixels, high byte with the sign of the speed
+R:54:beamState:BEAM_*
+R:55:beamTimer
+R:56:beamRow
+R:57:beamColumn
+R:58:beamX
+R:59:beamPalette:0, 6, 12: offset in BeamPalettes
+R:5A:explosionNext:offset of the last used record in explosions
+R:5B:paused
+R:5C:invincible:not 0 = nothing can hit the ship. The game reads it but never sets it
+R:5D:captureMsg:1 = remove the text "FIGHTER CAPTURED" when its music ends
+R:5F:fireHold:frames without new enemy bullets after a boss was shot
+R:60:autoFire:frames the fire button is held
+R:61:player:1 or 2: whose turn it is
+R:62:playing:1 = game, 0 = title or demo
+R:63:scoreChanged
+R:64:badgeState:$FF = draw the stage badges, 1 = drawing, 0 = done
+R:65:badgesLeft:stages that still need a badge
+R:66:badgePos:column (bits 0-4) and row of the next badge
+R:68:redrawHead:slotQueue: next entry to draw
+R:69:redrawTail:next free entry
+R:6E:rndA
+R:6F:rndB
+R:70:enterStep:index in EnterScript
+R:71:enterPair:index in the intervals and paths of the stage, bit 0 = second row
+R:72:enterTimer
+R:73:waveDelay:frames until the next wave
+R:74:intervalPtr:EnterIntervals*
+R:76:enterPathPtr:row of EnterPaths
+R:78:challengeCount:challenging stages so far
+R:79:shipState:SHIP_*
+R:7A:attackHold:not 0 = the enemies start no new attacks
+R:7B:shipLost:1 = destroyed, 2 = captured
+R:7C:captive:CAPTIVE_*
+R:7D:captorSlot:formation slot of the boss with the captured ship
+R:7E:captorOfs:its object, offset from ship
+R:7F:startPending:1 = this player has not started yet
+R:80:otherState:$70-$7F of the other player
+R:90:bullets:8 bullets of the enemies: direction ($80 = free), y, x, fraction
+R:B0:channelBusy:1 = a sound with a higher priority uses the channel
+R:B4:loopCounters:SCMD_LOOP*
+R:B7:exitCounters:SCMD_EXIT*
+R:BA:nthCounters:SCMD_NTH*
+R:C0:groupLeft:enemies of the group that are still to be hit for the bonus
+R:C1:hitDigits:hits in the challenging stage, decimal
+R:C4:hitCount
+R:C6:perfect:1 = all 40 enemies were hit
+R:C7:resultWait
+R:C8:demoTimer
+R:C9:demoFireTimer
+R:CA:demoMoveTimer
+R:CB:demoMove:BTN_LEFT, BTN_RIGHT or both
+R:DE:playerCount
+R:DF:menuChoice:1 or 2 players
+R:E0:score1:millions first; the last digit is always 0
+R:E7:score1Pad:unused
+R:E8:score2
+R:F8:highScore
+R:FF:warmMark:WARM_MARK = the bytes from $D0 on are valid
+R:100:vramQueue:addresses of the packets for NMI, from VRAM_BUFFER on packets built in RAM
+R:1C0:savedSP:stack pointer of the game task or of the main loop, whichever is waiting
+R:1FE:taskStart:first return address of the game task
+R:200:ship
+R:210:ship2:second ship: captured, rescued or the right half of the dual ship
+R:220:enemies:12 flying enemies
+R:2E0:shots:2 shots of the ship: direction ($80 = free), y, x, fractions
+R:2F0:shots2:the shots of the second ship, 14 pixels to the right
+R:300:otherPlayer:$0400-$04BF of the other player
+R:3C0:otherShip2
+R:3D0:slotQueue:formation slots to draw, bit 7 = blank it, 0 = attributes of the bosses
+R:3D8:explosions:8 records: phase, y, x, score sprite
+R:3F8:shipExplosion:phase, y, x
+R:400:formation:5 rows of 16: bosses in slots 3-6 (FORM_BOSS, FORM_BOSS_HIT), two rows of butterflies, two of bees (1), 0 = empty
+R:40F:formationPhase:formPhase with which the row was drawn; one for each row
+R:410:formationRows:rows 1-4
+R:450:enterPattern:first of the 16 stage parameters unpacked from RankParams
+R:451:allowMaxSpeed:1 = PCMD_MAX_SPEED works
+R:452:extraSet:row of ExtraEnemies
+R:453:enterShots:bullets an enemy may fire while it enters
+R:454:beeRow:row of BeeIntervals
+R:455:butterflyRow
+R:456:bossRow:row of BossIntervals
+R:457:diveShotsRow
+R:458:attackSpeed:SPEED of PCMD_STAGE_SPEED: 0 fast, 1 slow, 2 medium
+R:459:finalCount:enemies left when the final attack starts
+R:45A:transformKind:1-3: a bee turns into three TRANSFORM_* enemies once in the stage, 0 = never
+R:45B:groupBonus:score index for a group of eight
+R:45C:stageStarSpeed
+R:45D:beamSpeed:frames per row of the beam
+R:45E:fireMask:an enemy may fire when frameCount & fireMask is 0
+R:464:stagePhase:PHASE_*
+R:465:butterflyDelay:frames / 2 between two dives
+R:466:beeDelay
+R:467:bossDelay:seconds
+R:468:butterflyTimer
+R:469:beeTimer
+R:46A:bossTimer
+R:470:diveShots:bullets of a diving enemy
+R:471:starSpeed:1/4 pixel per frame, signed; the slow stars move half as fast
+R:472:rank:row of RankParams
+R:473:stageFrames
+R:474:stageSeconds
+R:475:rankTwice:index in MaxDivers
+R:476:maxDivers
+R:477:bulletCount
+R:478:groupBonusNow
+R:480:stageDigits
+R:483:stage
+R:484:livesDigits
+R:487:lives:ships in reserve
+R:488:extraLifeDigits:ten thousands, hundred thousands of the next extra ship
+R:48A:bossAttrs:attribute bytes of the four bosses
+R:490:formationCount:all, bosses, butterflies, bees
+R:494:enemiesLeft
+R:495:flyingCount
+R:496:bossDraw:palette of the bosses in the background: BOSSDRAW_*
+R:497:bossSprites:slots of the bosses that are drawn as sprites, 0 = none
+R:49B:bossToggle:every second boss tries the tractor beam
+R:49C:extraLeft:extra enemies in this wave
+R:49E:formRow:part of the formation drawn next
+R:49F:formPhase:animation phase of the formation
+R:4A0:shotsFired:decimal
+R:4A8:shotsHit
+R:4B0:enterTypes:enemy type for every index of the intervals
+R:4C0:stars:64 stars: y, x, attributes
+R:580:sndRequest:1 = start the sound, 2 = it plays
+R:5B0:sndTracks:39 records, struct Track
+R:700:oam

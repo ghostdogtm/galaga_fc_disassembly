@@ -1,0 +1,22 @@
+# extracted from the dump of the game: python tools/extract_graphics.py
+/src/chr/
+/gfx/
+
+# third-party documents, local copies
+/docs/mesen-agents/
+
+# ROMs, third-party pages and emulator folders are never committed
+*.nes
+*.fds
+*.zip
+*.mhtml
+*.o
+*.map
+/*_labels.txt
+/mesen/
+/mesen_ce_mcp/
+/tmp/
+/profile_out/
+__pycache__/
+/.mcp.json
+/soft/

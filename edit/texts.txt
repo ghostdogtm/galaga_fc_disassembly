@@ -1,0 +1,43 @@
+; Galaga: texts. Edit, then: python tools/edit_tool.py import texts, assemble.bat (or: make edit)
+;
+; NAME = "TEXT" at column,row      the place of the first character (rows 0-29). The game screen has columns 0-23, the side
+;                                  panel 24-31, the title screen 0-31. "at center,row" computes the column.
+; Texts without "at" have a fixed place. "max" is the room for the text. A text cannot be empty, but it can be " ".
+; Characters: 0-9 A B C D E F G H I L M N O P R S T U V Y space - . ! = % ©   {$41} = any background tile by number (right half of gfx/sheet_00.png).
+; The font has no J K Q W X Z: their tiles are parts of the title logo.
+; New letters: draw a tile in gfx/sheet_00.png, run python tools/chr_tool.py png2chr, then name the tile before the texts:
+;   char Ж = $80
+; Colours belong to areas of the screen and do not move with a text.
+; They change the J version (16 or 32 KB); the title screen of the U version has its own texts in tools/labels/rom.txt.
+; Not here: the logos GALAGA and NAMCOT (pictures), and the text 10000 PTS, which the game never shows.
+
+Pause           = "PAUSE " at 24,20                      ; max 8: blinks
+Player          = "PLAYER "                              ; max 7: the number of the player follows
+GameOver        = "GAME OVER" at 7,15                    ; max 24
+Stage           = "STAGE"                                ; max 6: the number of the stage follows
+Ready           = "READY" at 9,15                        ; max 24
+Start           = "START" at 9,15                        ; max 24
+Challenge       = "CHALLENGING STAGE" at 3,13            ; max 24
+Perfect         = "PERFECT !" at 8,8                     ; max 24: blinks
+NumberOfHits    = "NUMBER OF HITS"                       ; max 15: after a challenging stage; the number follows
+Bonus           = "BONUS" at 9,13                        ; max 24: must lie inside the place of SpecialBonus, which clears it
+SpecialBonus    = "SPECIAL BONUS" at 5,13                ; max 24
+Hundreds        = "00 PTS"                               ; max 6: behind the number of the bonus: its two zeros and the unit
+Result          = "= RESULT =" at 8,10                   ; max 24: results after the game
+ShotsFired      = "SHOTS FIRED" at 1,13                  ; max 14: must end before column 15: the number
+ResultHits      = "NUMBER OF HITS" at 1,16               ; max 14: must end before column 15: the number
+Ratio           = "HIT-MISS RATIO" at 1,19               ; max 17: must end before column 18: the number
+Captured        = "FIGHTER CAPTURED" at 4,15             ; max 24
+TitleHighScore  = "HI-SCORE" at 10,1                     ; max 10: title
+Title1Up        = "1UP" at 2,1                           ; max 7: title
+Title2Up        = "2UP" at 20,1                          ; max 7: title
+High            = "HIGH" at 24,2                         ; max 8: side panel, two lines
+Score           = "SCORE" at 25,3                        ; max 7
+Panel1Up        = "1UP" at 24,7                          ; max 8: side panel, blinks
+Panel2Up        = "2UP" at 24,11                         ; max 8: side panel, blinks
+StageNumber     = "STAGE" at 25,21                       ; max 6: side panel from stage 200 on, instead of the badges
+OnePlayer       = "1 PLAYER" at 10,14                    ; max 20: title menu
+TwoPlayers      = "2 PLAYERS" at 10,16                   ; max 20: title menu
+Copyright       = "© 1981 1985 NAMCO LTD." at 4,23       ; max 32: title
+AllRights       = "ALL RIGHTS RESERVED" at 6,25          ; max 32: title
+Hero            = "HERO "                                ; max 5: before the millions, from 7000000 points on

@@ -1,0 +1,1314 @@
+; ROM labels and directives for tools/disasm.py (CPU addresses $C000-$FFFF); formats: docstring of load_rom_labels
+
+; ============================ modules ============================
+module C000 boot ; reset, main loop, NMI, switching between the main loop and the game task
+module C117 vram ; packets for the PPU, screen on / off, palette
+module C2D2 util ; joypads, jump tables, random numbers, decimal counters, directions
+module C500 sprites ; objects, shots, explosions and stars -> OAM
+module C8AB score ; points, high score, extra ship, score display
+module CA91 hud ; stage badges, ships in reserve
+module CC38 beam ; tractor beam of the bosses
+module CD1F game ; title, demo and game loop, two players, stage change, challenging stage results
+module D29C screens ; title screen and game screen
+module D322 formation ; the 40 places of the formation: drawing, breathing, joining and leaving
+module D820 waves ; enemies that enter a stage, attacks from the formation
+module DB8E enemies ; behaviours and flight path interpreter
+module E079 shots ; shots of the ship, bullets of the enemies
+module E22B fighter ; states of the ship: single, dual, captured, rescued
+module E54E collision ; hits, points and explosions
+module E930 difficulty ; stage parameters and their tables
+module EB33 sound ; sound engine
+module EE4D music ; sound data
+module F2CB paths ; flight path data
+module F7E9 stars ; star field
+module F83B texts ; texts, palettes and attributes as VRAM packets
+module FA0C tables ; sprite tiles, scores, HUD, formation geometry, title screen
+module FE3D wavedata ; order and intervals of the entering enemies, attack order
+module FEF9 motion ; path addresses, speed vectors, interrupt vectors
+
+; ============================ classification ============================
+; ---- plain numbers, not halves of an address
+noimm C059 C05D C76C C770 C776 C77A C8C2 C8C7 D30D D311
+; ---- hidden instructions behind BIT
+bitskip C41A
+bitskip C42C
+bitskip C5A0
+bitskip CA39
+bitskip D469
+bitskip DCD6
+bitskip DE5A
+bitskip DE7C
+bitskip DEBD
+bitskip DEFE
+bitskip ED52
+bitskip ED6A
+bitskip ED82
+; ---- jump tables
+noreturn C301
+code D45D-D468
+code E6DB-E6F0
+rtswords C115-C116
+words CC68-CC6F
+words D8D3-D8DA
+words DBBF-DBD8
+words DCAB-DCC6
+words E230-E241
+words E676-E681
+words ECBA-ECDD
+words EDFF-EE4C
+words FE3D-FE52
+words FEF9-FF58
+; ---- operands relative to another label
+base E7C4 E80A
+base D9F3 DA23
+base D9FA DA26
+base D7D6 DF3F FB81
+base C75A FA70
+base C75F FA71
+base C764 FA72
+base DC00 DC1E FF5A
+base C584 C58D C5A4 04C0
+base E099 0046
+base E09F 0044
+; ---- addresses in two registers
+imm C0A1 C0A3
+imm C0B3 C0B5
+imm C2CB C2CD
+imm C97E C980
+imm C985 C987
+imm C98C C98E
+imm C993 C995
+imm CAD2 CAD4
+imm CC57 CC59
+imm CCC9 CCCB
+imm CCE6 CCEB
+imm CCF5 CCF9
+imm CD8A CD8C
+imm CE54 CE56
+imm CE5B CE5D
+imm CE61 CE63
+imm CE68 CE6A
+imm CEB8 CEBA
+imm CECA CECC
+imm CF55 CF57
+imm CFF3 CFF5
+imm CFFD CFFF
+imm D00C D00E
+imm D05C D05E
+imm D09C D09E
+imm D0C9 D0CB
+imm D0FC D0FE
+imm D113 D115
+imm D11A D11C
+imm D14A D14C
+imm D168 D16A
+imm D174 D176
+imm D180 D182
+imm D1DD D1DF
+imm D1E4 D1E6
+imm D1F0 D1F2
+imm D1F7 D1F9
+imm D203 D205
+imm D223 D225
+imm D279 D27B
+imm D2E4 D2E7
+imm D2EE D2F0
+imm D45D D45F
+imm D520 D524
+imm D66F D671
+imm D676 D678
+imm D8AF D8B3
+imm E3FE E400
+; ---- data
+table C480-C49F 4 |dx|/4 < |dy|: 0-1/2, -3/4, -..., from the larger difference to the diagonal
+data CC32-CC37
+data D86F-D872
+code D809-D812
+data DA23-DA25
+data DA26-DA28
+table E14C-E16B 6 90 degrees per row; the last two values are not used
+data E6F1-E6F3
+data E80A-E80E
+nibbles EA03-EAA2 8 rankParams
+note EA03 ; one row per rank; the parameters: src/macros.inc, their meaning: src/ram.inc (enterPattern ... fireMask)
+note EA03 ; columns    pat maxS extr shot  bee bfly boss dive atkS finl trns  bon star beam fire
+table EAA3-EAC0 3 delay at the start of the stage, after 48 and 96 seconds
+table EAC1-EADE 3 the same
+table EADF-EB06 2 one row per rank: before and after 48 seconds
+table EB07-EB26 4 more than 29, 20-29, 10-19, 0-9 enemies left
+table EB27-EB32 4 more than 29, 20-29, 10-19, 0-9 enemies left
+dbyt EDE7-EDFE
+song EE4D-F2CA
+path F2CB-F7E8
+table F80D-F836 3 y, x, attributes
+data F837-F83A
+packets F83B-F995
+packets F996-FA0B
+table FA0C-FA27 2 tile, attributes
+table FA28-FA3F 3 three frames, used for every direction
+data FA40-FA57
+data FA58-FA6F
+table FA70-FA87 3 left tile, right tile, palette
+table FA88-FACD 5 hundred thousands ... tens
+packets FACE-FAFF
+data FB00-FB04
+table FB05-FB1C 4 stages, width in tiles, upper tile, lower tile
+packets FB1D-FB36
+rows FB37-FB6E 6
+packets FB6F-FB80
+data FB81-FB84
+data FB85-FBA0
+table FBA1-FC40 10
+table FC41-FCE0 10
+packets FCE1-FDA3
+table FDA4-FDBC 5
+data FDBD-FDC6
+data FDC7-FDCE
+table FDCF-FE3C 10
+table FE53-FE8E 10
+data FE8F-FED0
+data FED1-FED4
+data FED5-FEE8
+data FEE9-FEF8
+data FF59-FF59
+table FF5A-FF79 8
+data FF7A-FFF9
+
+; ============================ temporaries ============================
+; ---- sprites
+alias C500-C8AA 00 sprTile ; left half of a 16x16 sprite
+alias C500-C8AA 01 sprTile2 ; right half
+alias C500-C8AA 02 sprAttr
+alias C500-C8AA 03 sprAttrBase
+alias C500-C8AA 04 sprY
+alias C500-C8AA 05 sprX
+alias C500-C8AA 06 sprLayout ; 0 = two tiles, 1 = one tile and its mirror image, 2 = two tiles, swapped
+alias C500-C8AA 08 oamIndexSaved
+alias C500-C8AA 09 slotSaved
+alias C500-C8AA 0A objPtr ; object, shot or explosion
+alias C500-C8AA 0C objCount
+alias C500-C8AA 0D objSize
+alias C500-C8AA 0E stackSaved ; the drawing ends here when the OAM is full
+alias C5D4-C6D0 1C rotOfs
+alias C7A8-C8AA 1C blockTile
+alias C7A8-C8AA 1D blockX
+alias C55F-C5D3 1C starOfsFast ; vertical offset of the fast stars
+alias C55F-C5D3 1D starOfsSlow
+; ---- score
+alias C8AB-C936 00 scoreIndex ; SCORE_*
+alias C8AB-C936 01 digitCount
+alias C8AB-C936 02 scoreOfs ; score1 or score2
+; ---- division
+alias C335-C3B7 02 digits
+alias C3B8-C3CC 02 digits
+alias CB8A-CBC0 02 digits
+alias CD9C-CDB6 02 digits
+alias D1BC-D1C2 02 digits
+alias E721-E72F 02 digits
+alias C345-C39F 00 quotientDigit
+; ---- distances
+alias C4A0-C4FF 02 recordSize
+alias C4A0-C4FF 04 clearValue
+; ---- HUD
+alias CB13-CB6A 06 badgeRow ; offset in Badges
+alias CB13-CB6A 02 badgeWidth
+; ---- formation
+alias D322-D571 06 rowPtr
+alias D322-D551 08 tileOfsPtr
+alias D322-D551 0A bossKind ; value of the bosses that belong to the background
+alias D322-D551 0B columnSaved
+alias D322-D551 0C tileBase
+alias D5C8-D7A1 06 slotEntry
+alias D5C8-D7A1 07 slotNumber
+alias D5C8-D7A1 08 bossKindNow
+alias D5C8-D7A1 0C slotTileBase
+alias D5C8-D7A1 0D slotTileOfs
+alias D5C8-D7A1 0E redrawsLeft
+alias D571-D5C7 1E slotChanged
+alias D7A2-D802 1E slotTemp
+alias D7A2-D802 1F slotTemp2
+; ---- waves
+alias D820-DB8D 18 escortCount
+alias D820-DB8D 1A escortMirror
+alias D820-DB8D 1B escortTries
+alias D820-DB8D 1C waveTemp
+alias D820-DB8D 1D escortSlot
+alias D8CD-DB8D 20 newObj ; template of the enemy to launch
+; ---- enemies
+alias DB8E-E078 00 enemyPtr ; struct Object
+alias DB8E-E078 02 pathPtr
+alias DB8E-E078 04 moveTemp
+alias DB8E-E078 07 pathByte
+alias DE31-DECE 06 homeSlot
+alias DE31-DECE 07 homeCoord
+alias DE31-DECE 08 notHome ; not 0 = still on the way
+; ---- shots
+alias E079-E14B 02 shotStep
+alias E16C-E22A 00 bulletIndex
+; ---- ship
+alias E22B-E54D 08 shipMaxX
+; ---- collision
+alias E54E-E92F 00 hitScore ; SCORE_*
+alias E54E-E809 08 shotPtr
+alias E54E-E809 0A hitY
+alias E54E-E809 0B hitX
+alias E80F-E92F 0B shipWidth
+alias E54E-E809 0C slotIndex
+alias E54E-E809 0D columnIndex
+alias E662-E6A9 0E hitType
+alias E79F-E7E6 0E hitSlot
+alias E662-E776 0F enemyScore
+alias E54E-E65E 14 boxY
+alias E54E-E65E 15 boxHeight
+alias E54E-E65E 16 boxX
+alias E54E-E65E 17 boxWidth
+alias E80F-E92F 14 shipOldX
+alias E80F-E92F 16 shipLeft
+alias E80F-E92F 17 shipRight
+alias E54E-E92F 18 objIndex
+alias E54E-E809 1A slotSaved2
+alias E930-E991 02 paramCount
+; ---- sound
+alias EB33-EDE6 00 trackPtr ; struct Track
+alias EB33-EDE6 02 songPtr
+alias EB33-EDE6 04 soundNumber
+alias EB33-EDE6 06 periodHi ; big-endian; also a temporary
+alias EB33-EDE6 07 periodLo
+alias EB33-EDE6 08 soundCount ; sounds that are played: 1 = only the pause sound
+alias EDC9-EDE6 1E stopPtr
+alias F7E9-F80C 00 unusedTemp
+
+; ============================ boot ============================
+C000 Reset
+C002 Restart ; after a game over, with the RAM cleared again
+C0C8 Nmi
+C0F1 WaitFrame ; the game task sleeps until the next frame
+C0F5 SwitchTask ; A = $C0: main loop -> game task, 0 ... : back. The stack pointers are swapped through savedSP
+note C0F1 ; The game is a coroutine: the main loop uses the stack page above $01C0, the game task below it.
+C103 InitTask
+C115 TaskStart
+
+; ============================ vram ============================
+C117 QueuePacket ; X, A = address of a packet (address, length, tiles)
+C11A QueuePacketPtr ; ptr = address of the packet
+C12D BlankPacket ; X, A = packet: writes spaces to its place on the screen
+C13E BlankArea ; A, X = VRAM address, Y = number of tiles
+C144 BlankTiles ; vramAddr, vramLen
+C156 WriteTileBuf ; vramLen tiles of tileBuf to vramAddr
+C15C WriteTiles ; A, X = address of the tiles, Y = number
+C15F WriteTilesPtr
+C174 WriteNumber ; A, X = address of the digits, Y = number, padZeros = zeros that may become spaces
+C177 WriteNumberPtr
+C18C FlushIfOff ; without NMI updates the packet is written at once
+C190 RtsVram
+C191 QueuePackets ; tmp06 packets that follow each other, from ptr on
+C1AA DigitOrSpace
+C1BD SetLenPtr
+C1BF SetPtr
+C1C4 StartPacket ; address of a packet in vramQueue and its header
+C1EA WriteVramQueue ; in NMI: the packets of vramQueue -> PPU
+C232 ClearVramQueue
+C23B ClearScreens
+C242 ClearScreen ; X = high byte of the name table
+C262 BlankRows ; padZeros rows of vramLen tiles
+C275 WritePpuRegs
+C28A ScreenOff
+C2AD ScreenOn
+C2BC LoadColours ; attributes and palette
+C2CB LoadPalette
+
+; ============================ util ============================
+C2D2 ReadPads
+C301 JumpTable ; A = index in the table of addresses behind the JSR; does not return there
+C317 Random ; A = random number
+C335 CountShot
+C339 CountHit
+C33B CountDecimal
+C345 HitRatio ; shotsHit / shotsFired as four digits in tileBuf, by repeated subtraction
+C38F SubtractDigits ; difference = remainder - divisor, carry clear = negative
+C3A1 IncDecimal ; ptr, digits = number of digits
+C3A4 IncDecimalY
+C3B8 DecDecimal
+C3CD SwapPlayers ; state of the player and of the formation
+C3FB ShiftRight4 ; signed
+C409 Direction ; aimDir = direction from (fromY, fromX) to (targetY, targetX)
+C45F DirectionToShip ; aimDirDown
+C480 DirectionTable
+C4A0 ClearObjects ; ship, enemies, bullets, shots, explosions
+C4EF ClearRecords
+
+; ============================ sprites ============================
+C500 BuildOam
+C5D4 DrawEnemies ; from the first or from the last one in turns: with too many sprites they flicker
+C5E5 DrawObjects ; objCount objects from objPtr on
+C5F4 DrawObjectsBack
+C607 DrawObject
+C693 DrawBosses ; bosses of the formation that need another palette
+C6A8 DrawBoss
+C6D1 DrawShots
+C6E0 DrawShot
+C710 DrawExplosions
+C731 DrawExplosion
+C7A8 DrawShipExplosion
+C7EA DrawBlock32 ; 32x32 pixels: one quarter and its mirror images
+C855 DrawPair
+C85D DrawPairSwapped
+C865 DrawTwo ; sprTile, and sprTile2 8 pixels to the right
+C876 DrawMirrored ; sprTile and its mirror image
+C886 DrawSprite ; one 8x16 sprite
+
+; ============================ score ============================
+C8AB AddScore ; scoreIndex
+C937 DrawHud ; side panel: titles and scores
+C957 DrawPlayerNames
+C96D BlinkPlayerName ; "1UP" or "2UP" of the player whose turn it is
+C9A5 UpdateScores ; while a bonus is counted
+C9AC UpdateHud
+C9C2 RtsScore
+C9C3 DrawPlayerScore
+C9CE DrawTitleScores
+CA01 DrawScore1
+CA09 DrawScore1At
+CA0F DrawScore2
+CA17 DrawScore2At
+CA1D DrawHighScore
+CA25 DrawHighScoreAt
+CA29 DrawScore ; from 1000000 points on the line below shows a ship for every million, from 7000000 on "HERO n"
+
+; ============================ hud ============================
+CA91 ClearBadges
+CAA2 DrawBadgesNow
+CAB3 UpdateBadges ; one badge every 8 frames
+CABB DrawNextBadge
+CABF RtsBadges
+CAC0 BadgeStep
+CB0E BadgesDone
+CB13 DrawBadge
+CB56 DrawBadgeHalf
+CB6B DrawLives
+CB8A LoseLife
+CBA8 GainLife
+CBCA DrawLivesNumber
+CBDE BlankLife
+CBE6 DrawLife
+CBED DrawLifeTiles
+CC20 ClearLives
+CC32 LifeOffsets ; VRAM offset of each ship
+
+; ============================ beam ============================
+CC38 UpdateBeam
+CC68 BeamStates
+CC8D BeamGrow ; also BEAM_HOLD, from full size: waits a last time
+CCB3 BeamShrink
+CCD0 BeamFull
+CCDA BeamColours
+CCF0 BeamRowAddress
+
+; ============================ game ============================
+CD1F ClearScores
+CD30 InitPlayers
+CD3A InitPlayer
+CD65 NextStage
+CD95 NextChallenge
+CD9C IncStage
+CDB7 TitleScreen ; start of the game task: title, demo
+CE4F DrawCursor
+CE6F StartGame
+CE82 GameLoop
+CE8B GameCheck
+CEA1 StartPlayer ; first turn of a player
+CEE0 ShipIsLost
+CF52 GameOver ; also the page with the results
+CFFD GetReady
+D016 NewShip
+D033 StageCleared ; next stage, results of a challenging stage
+D163 BlinkPerfect
+D17B ShowBonus
+D18B CountBonus
+D210 DrawBonus
+D22A RunFrames ; A = number of frames the game goes on without the stage logic
+D237 RtsGame
+D238 UpdateObjects ; everything that moves
+D25C CheckPause
+D274 DrawPlayerNumber
+D293 BlankPlayerNumber
+
+; ============================ screens ============================
+D29C DrawTitle
+D2CF FlashTitle ; the logo changes its green four times, then rests
+D2EE TitlePalette
+D2F5 DrawGameScreen
+
+; ============================ formation ============================
+D322 UpdateFormation ; one part (row or pair of rows) every second frame
+D551 WriteTwoRows ; tileBuf, and below it the lower halves (tile + 1)
+D571 LeaveFormation ; A = slot
+D591 JoinFormation ; A = slot, + BOSS_NOT_HIT for a boss that was not hit
+D5BA QueueSlot
+D5C7 RtsFormation
+D5C8 RedrawSlots ; at most two per frame
+D5CE RedrawSlot
+D656 WriteBossAttrs
+D667 SetBossColours
+D67D RemoveBossSprite
+D685 BlankBossSlot
+D6DD BossSlot
+D742 WriteThreeTiles
+D74C AddBossSprite
+D75C TopRowSlot
+D78F WriteSlot
+D792 NextRedraw
+D7A1 RtsRedraw
+D7A2 DarkenBoss ; A = slot of a boss that was hit
+D7C8 QueueBossAttrs
+D7CF BossSlotX
+D7E5 SlotX ; A = slot -> A = x
+D803 SlotY ; A = slot -> A = y
+D809 AimAtSlotX ; never used
+D813 SlotPosition ; A = slot -> targetY, targetX
+
+; ============================ waves ============================
+D820 InitChallenge
+D86F ChallengeBonus ; score for a complete group: challenging stages 1-2, 3-4, 5-6, later ones
+D873 InitStage
+D89B InitEnter ; X = row of EnterIntervals and EnterPaths
+D8CD UpdateStage
+D8D3 StagePhases
+D8DB EnterDone
+D8E5 PhaseEnter ; EnterScript: enemies in pairs, waves
+D998 EnterEnemy
+D9A9 RtsWaves
+D9AA PhaseAttack
+D9BF PhaseFinal ; the same without a limit for the flying enemies
+DA23 TransformTypes
+DA26 TransformPaths
+DA29 AttackBoss ; also butterflies and bees
+DB31 ClearNewObj
+DB3B LaunchByColumn ; from slot newObj+slot; the left half flies mirrored
+DB4D LaunchArmed ; with bullets
+DB52 LaunchFromSlot
+DB69 PlaceEnemy ; in the first free object
+DB7A PlaceObject ; Y = object
+
+; ============================ enemies ============================
+DB8E UpdateEnemies
+DBB3 UpdateEnemy
+DBB6 DoBehaviour
+DBBF Behaviours
+DBD9 BehPath
+DBEC MoveObject ; one frame with its speed and direction
+DC38 PathStep
+DC46 PathNext
+DCAB PathCommands
+DCC7 PathX
+DCDF PathY
+DCE8 PathDir
+DCFF PathSpeed
+DD08 PathFaster
+DD15 ToPathNext
+DD18 PathSlower
+DD25 ToPathNext2
+DD28 PathMaxSpeed
+DD35 PathStageSpeed
+DD47 PathAppear
+DDA2 PathJoin
+DDB1 PathBehaviour
+DDB4 SetBehaviour
+DDC1 PathGoto
+DDD0 ToPathNext3
+DDD3 PathTwin1
+DDD7 PathTwin2
+DDD9 CopyTwin
+DDF0 BehTransform ; the bee blinks between its old and its new shape
+DE31 BehSettle ; the last pixels to the slot, then upright
+DECF AimAtShip
+DEDF BehTurnToShip
+DF0E BehFlyOutKept ; leaves, but still counts as an enemy
+DF1A BehFlyToSlot
+DFC8 BehFlyOut
+DFDD BehRemove
+DFE6 RtsEnemies
+DFE7 BehCaptiveGone
+DFF0 BehStartBeam
+E014 RtsBeam
+E015 BehWaitBeam
+E01B BehWaitY
+E02A ResumePath
+E038 RtsPath
+E039 LoadPathPtr
+E04A NextPathByte
+E05B PeekPathByte
+E065 SkipPathByte
+E06F PrevPathByte
+
+; ============================ shots ============================
+E079 UpdateShots
+E0F8 MoveShot
+E132 MoveShotAxis
+E14C ShotVectors ; 5 pixels per frame, fraction 1/16; y from the direction, x from the direction + 6
+E16C UpdateBullets
+
+; ============================ fighter ============================
+E22B UpdateShip
+E230 ShipStates
+E242 ShipSingle
+E27C ShipMove
+E280 ShipMoveTo ; shipMaxX = limit
+E2C2 RtsShip
+E2C3 ShipRight
+E2DC ShipLeft
+E2F1 RtsShip2
+E2F2 ShipFallBack
+E31B BeamBroken
+E324 ShipInBeam
+E38F ShipCaptured
+E405 ShipHeld ; the captured ship follows its boss, the next ship plays
+E47F ShipRescued
+E4B6 ShipDual
+E4CC ShipDocking
+E52E SpinShip
+E53E SpinShip2
+
+; ============================ collision ============================
+E54E CheckShots
+E58C JoinShots ; a shot of the dual ship that hit takes the other one with it
+E598 RtsJoin
+E599 CheckShot
+E65F HitObject
+E662 KillObject ; objIndex = offset from ship2
+E676 HitHandlers
+E682 HitCaptive
+E699 HitBoss ; first hit
+E6AA HitBossAgain
+E6F1 BossScores ; without, with one, with two escorts
+E6F4 HitButterfly
+E706 HitBee
+E718 HitOther
+E721 CountGroup ; challenging stage
+E742 RemoveEnemy
+E74F ExplodeObject
+E777 HitFormationBoss
+E79F HitFormationTop
+E7A3 HitFormation
+E7E7 NewExplosion ; at hitY, hitX
+E80A FormationScores ; by row
+E80F CheckShip ; bullets and enemies against the ship
+
+; ============================ difficulty ============================
+E930 LoadRank
+E97B LoadTwoParams
+E992 UpdateDifficulty
+EA03 RankParams
+EAA3 BeeIntervals
+EAC1 ButterflyIntervals
+EADF MaxDiversTable
+EB07 DiveShotsTable
+EB27 BossIntervals
+
+; ============================ sound ============================
+EB33 InitSound
+EB3D StopSounds
+EB61 UpdateSound
+EBF4 TrackLoop
+EC10 NextTrack
+EC24 StartTrack
+EC5A ContinueTrack
+EC5D ReadSong
+ECBA SoundCommands
+ECDE CmdEnd
+ECEC CmdDuty
+ECFE CmdEnvelope
+ED10 CmdVolume
+ED22 CmdSweep
+ED2C CmdLength
+ED36 CmdControl
+ED40 CmdLoopReset
+ED4C CmdLoop1
+ED50 CmdLoop2
+ED53 CmdLoop3
+ED55 CountLoop
+ED64 CmdExit1
+ED68 CmdExit2
+ED6B CmdExit3
+ED6D CountExit
+ED7C CmdNth1
+ED80 CmdNth2
+ED83 CmdNth3
+ED85 CountNth
+ED94 SkipJump
+EDA0 CmdJump
+EDAA LoadSongPtr
+EDB9 NextSongByte
+EDC9 StopSound ; A = SND_*
+EDE7 NotePeriods ; A, A#, B, C ... G#; octave n is the period shifted right n times. C# is not exact ($0643, exact is $064E)
+EDFF Songs
+
+EE56 SongPause
+F0BF SongExtraLife1
+F0CC SongExtraLife2
+EE6E SongStart1
+EEB7 SongStart2
+EEF9 SongStart3
+EE64 SongResultEcho ; SongStart1, 12 frames later on the other channel
+EFF6 SongChallenge1
+F005 SongChallenge2
+F014 SongChallenge3
+EF24 SongPerfect1 ; ends in the middle of SongDive
+EF92 SongPerfect2
+EFBA SongPerfect3
+F19B SongCaptured1
+F1C1 SongCaptured2
+F1E7 SongCaptured3
+F12D SongRescued1
+F153 SongRescued2
+F179 SongRescued3
+F0D9 SongCaptiveLost1
+F0F9 SongCaptiveLost2
+F119 SongCaptiveLost3
+F248 SongResults1
+F279 SongResults2
+F2A9 SongResults3
+EFE5 SongTransform
+EE4D SongBadge
+F023 SongBeam
+F0AC SongBossHit
+F07B SongBossKilled
+F065 SongButterfly
+F041 SongBee
+EF64 SongDive
+F032 SongShipPulled
+F209 SongShot
+F21D SongExplosion
+F22C SongFormation1
+F23A SongFormation2
+F2C3 SongBonusCount
+
+; ============================ paths ============================
+F4E9 PathChallenge1A
+F504 PathChallenge1B
+F51F PathChallenge2A
+F538 PathChallenge2B
+F562 PathChallenge3A
+F547 PathChallenge3B
+F57D PathChallenge3C
+F5C0 PathChallenge4A
+F59D PathChallenge4B
+F5E3 PathChallenge4C
+F628 PathChallenge5A
+F645 PathChallenge5B
+F673 PathChallenge6A
+F6B5 PathChallenge6B
+F6F0 PathChallenge7A
+F712 PathChallenge7B
+F731 PathChallenge8A
+F771 PathChallenge8B
+F7B6 PathChallenge8C
+F7CF PathChallenge8D
+F2CB PathEnterSide
+F2F2 PathEnterSideInner
+F2DD PathEnterSideOuter
+F306 PathEnterTop
+F319 PathEnterTopOuter
+F32E PathEnterTopInner
+F38D PathBeeDive ; runs on into PathBeeSwoop
+F39A PathBeeSwoop ; runs on into PathBeeLoop
+F3AB PathBeeLoop
+F3CA PathButterflyDive ; runs on into PathButterflyLoop
+F3E9 PathButterflyLoop
+F442 PathBossDive
+F45F PathBossBeam
+F478 PathBossLoop
+F491 PathBossCapture ; back to the formation with the captured ship
+F49C PathCaptiveDive ; the captured ship without its boss
+F4B6 PathEscortDive ; runs on into PathEscortLoop
+F4CD PathEscortLoop
+F345 PathTrio1
+F375 PathTrio1Twin ; runs on into PathTrio2Twin
+F363 PathTrio2
+F37F PathTrio2Twin
+F351 PathTrio3
+F389 PathTrio3Twin
+
+; ============================ stars, texts, tables ============================
+F7E9 InitStars
+F80D FixedStars ; two constellations of 7 stars, every game shows them
+F837 LeftoverBytes ; never read
+F83B TxtPause
+F844 TxtCursor1
+F848 TxtCursor2
+F84C TxtPlayer
+F856 TxtGameOver
+F862 TxtStage
+F86A TxtReady
+F872 TxtStart
+F87A TxtChallenge
+F88E TxtPerfect
+F89A TxtNumberOfHits
+F8AB AreaNumberOfHits ; only the area, for BlankPacket
+F8AE TxtBonus
+F8B6 TxtSpecialBonus
+F8C6 Txt10000
+F8D2 TxtHundreds ; behind the number of the bonus
+F8DB AreaBonus
+F8DE ResultTexts ; 5 packets
+F924 AttrPerfect
+F935 AttrNoPerfect
+F946 AttrGame
+F957 AttrMessage
+F960 TxtCaptured
+F973 Palette
+F996 AttrTables ; game screen and title
+FA0C SpriteTiles ; by Object::type
+FA28 SpinTiles ; TYPE_SPINNER: the same three tiles for every direction
+FA40 ShotTiles
+FA58 RotationTiles ; bits 1-5 = offset of the tile, bits 6-7 = flip
+FA70 ScoreSprites ; 400, 500, 800, 1000, 1500, 1600, 2000, 3000
+FA71 ScoreSprites2
+FA72 ScoreSpritePalettes
+FA88 ScoreValues
+FACE TitleScores ; 3 packets
+FAE5 TxtHighScore ; 2 packets
+FAF4 Txt1up
+FAFA Txt2up
+FB00 TxtHero
+FB05 Badges
+FB06 BadgeTiles
+FB1D TxtStageNumber
+FB25 BeamPalettes
+FB37 BeamTiles
+FB6F AttrBossNotHit ; the top row uses palette 2
+FB78 AttrBossHit ; palette 0
+FB81 TopRowX ; x of the bosses while the enemies enter
+FB85 PhaseRows ; formPhase -> row of SlotTileOfs and SlotXTable
+FBA1 SlotTileOfs ; for each column: bits 0-2 = tiles to the right, bits 3-7 = shifted tile * 8
+FC41 SlotXTable
+FCE1 TitlePackets ; 11 packets: logo, menu, copyright
+FD78 TitlePalettes ; 4 packets
+FDA4 ExtraEnemies ; per wave
+FDBD EnterTypes ; for the 10 columns of EnterPaths
+FDC7 ChallengeTypes ; by challengeCount & 7
+FDCF EnterPaths ; PATH_*, PATH_MIRROR; rows 0-2 = normal stages (enterPattern), 3-10 = challenging stages
+
+; ============================ wavedata ============================
+FE3D EnterIntervals
+FE53 Intervals1
+FE5D Intervals2
+FE67 Intervals3
+FE71 Intervals4
+FE7B Intervals5
+FE85 Intervals6
+FE8F EnterScript ; slot (row, column) of the next enemy, ENTER_EXTRA, ENTER_CAPTIVE, WAVE_END, SCRIPT_END
+FED1 BossOrder
+FED5 BeeOrder ; also used for the transformation
+FEE9 ButterflyOrder
+
+; ============================ motion ============================
+FEF9 Paths ; PATH_*
+FF59 TurnSteps ; path time per frame: first byte of every block of 32, by speed
+FF5A MoveVectors ; blocks of 31: 1.5, 2, 2.5, 3.25 and 4 pixels per frame, fraction 1/16; x = direction + 6
+FFA0 BulletVectors ; x of a bullet: block 3 (2.5 pixels) + 6
+
+; ============================ notes ============================
+note C018 ; valid mark: $D0-$FF (high score, menu) survive the reset
+note C587 ; stars in the side panel are skipped
+note CA0F ; second player
+note D053 ; stages 3, 7, 11 ... are challenging stages
+
+alias D1AA-D1B3 00 scoreIndex
+alias C345-C3A2 20 quotient 8
+alias C345-C3A2 28 divisor 8
+alias C345-C3A2 30 remainder 8
+alias C345-C3A2 38 difference 8
+CC70 BeamStart
+alias E723-E724 00 ptr
+
+; ---- local labels
+C00A @waitVblank
+C01C @clearAll
+C01E @clear
+C026 @clearByte
+C044 @scoresKept
+C075 @frame
+C079 @waitNmi
+C089 @readState
+C0AB @unpause
+C0B3 @blankText
+C0BD @runGame
+C0C2 @drawSprites
+C0EB @done
+C1F4 @packet
+C214 @tile
+C2DC @pad
+C2E0 @button
+C2EC @notPressed
+C32C @carryClear
+C32E @shiftIn
+C330 @mix
+C34B @load
+C362 @subtract
+C369 @keepRest
+C377 @nextDigit
+C379 @shiftRest
+C392 @digit
+C39B @noBorrow
+C3A5 @digit
+C3B5 @store
+C3BC @digit
+C3CA @store
+C3CF @swapPage
+C3E2 @swapState
+C41B @dxPositive
+C42D @dyPositive
+C43C @ordered
+C459 @lookUp
+C477 @checkLast
+C47D @store
+C550 @drawEnemies
+C55F @drawStars
+C567 @signReady
+C584 @star
+C5C3 @nextStar
+C5A1 @slowStar
+C5CA @hideRest
+C613 @visible
+C67B @spinner
+C640 @setLayout
+C65E @nextTile
+C65A @mirrored
+C661 @setRight
+C663 @setPosition
+C673 @inFront
+C69C @boss
+C6A4 @next
+C6C9 @setTile
+C6EE @visible
+C71C @explosion
+C725 @next
+C74A @remove
+C750 @showScore
+C76C @frame1
+C776 @frame2
+C77E @setPalette
+C782 @drawSmall
+C790 @frame3
+C794 @frame4
+C796 @drawBig
+C7C7 @frame1
+C7CB @frame2
+C7CF @frame3
+C7D3 @frame4
+C7D5 @draw
+C8B0 @inGame
+C8C2 @player2
+C8C4 @add
+C8CB @digit
+C8D7 @noCarry
+C8EE @compare
+C8FD @notHigher
+C900 @copy
+C902 @copyDigit
+C90B @checkExtraShip
+C920 @laterShip
+C929 @setNext
+C960 @draw
+C98C @turnOf1
+C993 @blink1up
+C997 @blink
+C9A1 @blank
+CA3A @allDigits
+CA4C @millions
+CA5C @lineBelow
+CA82 @hero
+CA6F @clear
+CA78 @shipIcon
+CA86 @heroText
+CAA6 @badge
+CAF6 @next
+CAD2 @stageNumber
+CB03 @findBadge
+CB1F @place
+CB38 @sameRow
+CB79 @drawIcons
+CB7B @icon
+CBB2 @increase
+CBC1 @show
+CC10 @lowerHalf
+CC1D @write
+CC5F @active
+CCC0 @gone
+CCE3 @setPalette
+CD3E @clearPage
+CD46 @clearState
+CDC3 @scroll
+CDD6 @title
+CDE0 @menu
+CDE6 @menuFrame
+CE00 @drawCursor
+CE20 @demoShip
+CE23 @demoFrame
+CE3B @demoEnding
+CE42 @demoShipLost
+CE61 @second
+CE6C @blankOther
+CE92 @checkShip
+CE9E @continue
+CEC2 @waitMusic
+CEFC @lost
+CF0B @nextShip
+CF0E @resume
+CF11 @lastShip
+CF14 @restart
+CF1D @twoPlayers
+CF45 @hasShips
+CF2A @otherPlayer
+CFDF @waitResults
+CFED @leave
+D047 @cleared
+D080 @waitBadges
+D099 @challenge
+D0BF @challengeBadges
+D0D0 @challengeFrame
+D103 @notPerfect
+D117 @showHits
+D140 @blinkPerfect
+D19E @count
+D1CF @done
+D32D @update
+D34D @setPhase
+D35E @sounds
+D370 @secondSound
+D373 @soundDone
+D376 @breathe
+D391 @setBreath
+D3AF @draw
+D3B7 @drawRow
+D3D8 @blank
+D3E5 @bosses
+D41C @bossesBreathe
+D3FE @bossTile
+D404 @boss
+D412 @noBoss
+D43D @countKinds
+D449 @notHit
+D44B @nextCount
+D457 @checkMajority
+D46A @kindNotHit
+D46C @setKind
+D472 @clearSprites
+D480 @wholeBoss
+D494 @wholeSprite
+D498 @freeSprite
+D4A4 @nextWhole
+D4AE @halfTiles
+D4B6 @halfBoss
+D4CA @leftEdge
+D4CC @setLeft
+D4D5 @halfSprite
+D4D9 @freeSprite2
+D4E5 @rightEdge
+D4EF @nextHalf
+D505 @writeBosses
+D508 @otherRows
+D51A @setTiles
+D52E @enemy
+D548 @nextEnemy
+D562 @lower
+D56B @nextTile
+D588 @kindFound
+D5A2 @add
+D5B4 @kindFound
+D5E6 @notBoss
+D615 @bees
+D617 @setTiles
+D647 @blank
+D650 @attributes
+D687 @findSprite
+D6B8 @halfTiles
+D6C7 @setLeft
+D6D8 @setRight
+D720 @halfTiles
+D72F @setLeft
+D740 @setRight
+D766 @entering
+D77F @draw
+D789 @setTiles
+D74E @findFree
+D7B0 @setMask
+D7B8 @mask
+D7DA @breathing
+D82A @store
+D838 @fillTypes
+D865 @setBonus
+D931 @waitEnemy
+D8EC @waveEnd
+D8F4 @waveGone
+D911 @setDelay
+D93C @enemyDue
+D940 @next
+D96C @extra
+D981 @enter
+D993 @stepDone
+D97E @useExtra
+D9DE @findEnemy
+D9EE @transform
+DA49 @noBoss
+DA3B @findBoss
+DA4C @bossFound
+DACC @others
+DA73 @dive
+DAC6 @bossDone
+DA8F @escort
+DAB6 @nextEscort
+DABC @escortsDone
+DB01 @bees
+DADD @butterflyDue
+DADF @findButterfly
+DAEE @butterflyFound
+DB0D @beeDue
+DB0F @findBee
+DB1E @beeFound
+DB47 @checkType
+DB9C @setFirst
+DB9E @enemy
+DBA7 @next
+DC51 @highBit
+DC68 @clockwise
+DC5B @turnLeft
+DC6F @turnRight
+DC7C @setDir
+DC7E @addTime
+DC91 @setTime
+DC96 @repeatOrCommand
+DCA4 @command
+DCD7 @notMirrored
+DCF9 @setDir
+DD13 @store
+DD23 @store
+DD41 @setSpeed
+DD50 @aboveSlot
+DD5A @escort
+DD70 @escortRight
+DD77 @attack
+DD8D @randomX
+DD97 @setX
+DE1B @transformed
+DE47 @column
+DE5B @stepLeft
+DE5D @setX
+DE69 @ownRow
+DE6C @setRow
+DE7D @stepUp
+DE7F @setY
+DE88 @rotate
+DE9E @turnLeft
+DEA3 @setDir
+DEA9 @upright
+DEBE @join
+DEC6 @captive
+DEFF @turnLeft
+DF04 @aimed
+DF4A @ownSlot
+DF33 @findBoss
+DF3D @bossFound
+DF51 @aim
+DF62 @far
+DF76 @absolute
+DF7F @shortWay
+DFAA @almost
+DFC1 @direct
+DF9B @turnLeft
+DFA3 @setDir
+DFDA @gone
+E0F1 @move
+E097 @buttons
+E0B1 @fire
+E0A9 @held
+E0C3 @freeShot
+E0E9 @fired
+E112 @remove
+E117 @second
+E174 @mayFire
+E1E9 @move
+E1C8 @noShot
+E1BB @findFree
+E1CB @fire
+E1EB @bullet
+E218 @next
+E222 @remove
+E2A6 @move
+E29E @demoButtons
+E2D4 @checkLimit
+E2EA @checkLimit
+E2FA @fall
+E340 @pull
+E33D @moveRight
+E359 @atTop
+E3DC @bossGone
+E3C2 @fallBack
+E3C8 @copy
+E3F3 @reachedTop
+E420 @bossFlies
+E42D @searchBoss
+E42F @enemy
+E43B @nextEnemy
+E447 @follow
+E45F @bossShot
+E46B @clear
+E491 @started
+E4A8 @countDown
+E4AB @spin
+E4DB @moveLeft
+E4E1 @inPlace
+E4E9 @align2
+E4F6 @moveLeft2
+E4FA @lower2
+E505 @docked
+E513 @shipLost
+E515 @copy
+E53A @setDir
+E54A @setDir
+E556 @shot
+E577 @next
+E5A3 @setFirst
+E5A5 @enemy
+E5C7 @nextEnemy
+E5DD @row
+E5F7 @rowHit
+E63A @bosses
+E609 @columns
+E613 @column
+E62D @nextColumn
+E63E @boss
+E658 @nextBoss
+E672 @dispatch
+E6D6 @freeCaptive
+E74C @notCounted
+E770 @setScore
+E79C @count
+E7DF @butterfly
+E7E3 @boss
+E7F2 @setSlot
+E819 @alive
+E82F @setWidth
+E844 @bullet
+E865 @nextBullet
+E884 @setFirst
+E886 @enemy
+E8A7 @nextEnemy
+E8B3 @enemyHit
+E8C0 @kill
+E8D0 @shipHit
+E8C6 @bulletHit
+E904 @single
+E8FE @rightHalf
+E8E7 @explodeHalf
+E93A @setRank
+E94B @param
+E9A4 @newSecond
+E9A9 @intervals
+E9BE @setIntervals
+E9D5 @setDivers
+E9F6 @setShots
+EB49 @track
+EB5B @next
+EB6B @pauseOnly
+EB6D @start
+EB83 @track
+EB98 @write
+EBB3 @register
+EBBE @nextTrack
+EBC9 @counted
+EBCF @silence
+EBE1 @nextChannel
+EC05 @playing
+EC87 @setPeriod
+EC80 @octave
+ECA3 @startLength
+ECAD @setLength
+ECB5 @command
+F7ED @fixed
+F7FB @random
+
+; ---- comments inside the routines
+note C026 ; pages 0-7; in page 0 only the bytes below Y, so a warm start keeps KEPT_RAM and above
+note C075 ; once per frame: NMI has drawn the last frame, now the next one is computed
+note C43C ; X = octant * 4; the ratio of the two differences picks one of the four directions in it
+note C550 ; explosions are drawn before the enemies in two of four frames and behind them in the other two
+note C55F ; two layers: the fast stars move by starScroll / 4, the slow ones by starScroll / 8
+note C65E ; sideways and diagonal shapes have two different halves
+note C65A ; pointing up or down: the right half is the mirror image of the left one
+note C8CB ; five digits of ScoreValues from right to left, with the carry of a decimal addition
+note C90B ; only the ten thousands are compared
+note D32D ; while enemies enter: 16 steps per phase, sideways
+note D376 ; afterwards: 12 steps per phase
+note D41C ; bosses: whole tiles in one phase, half a tile further in the next. Hit and intact ones differ in colour only
+note D43D ; low byte = bosses that were hit, high byte = intact ones
+note D457 ; from three hit bosses on, the background takes their colours
+note D494 ; the wrong colour for the background: this boss becomes a sprite
+note D4AE ; half a tile further: neighbours share a tile
+note D52E ; SlotTileOfs: how many tiles right, and which shifted tile
+note D562 ; the tile below is the next number
+note D5E6 ; address: two rows of tiles per slot row
+note D8EC ; the next wave starts when nobody flies any more
+note D93C ; enemies of both columns enter together when the second one has the interval 0
+note D96C ; no extra enemies left: skip the zeros
+note D9EE ; the enemy itself starts first; its two twins wait as free objects until PCMD_TWIN1 and PCMD_TWIN2
+note DA4C ; type from the value in the formation: 2 -> TYPE_BOSS, 1 -> TYPE_BOSS_HIT
+note DA73 ; with up to two of the three butterflies below it
+note DACC ; butterflies and bees in turns, every second frame each
+note DC51 ; bits 7-6: 00 straight, 01 clockwise, 10 counterclockwise, 11 repeat or command
+note DC5B ; a mirrored path swaps left and right
+note DD77 ; also refills the bullets
+note DE47 ; one pixel per frame to the exact place
+note DE88 ; one step in four frames until it points up
+note DF62 ; turns one step per frame the short way round
+note DFAA ; one step from the right direction: goes there and keeps it (AIMED)
+note E0A9 ; auto fire
+note E174 ; one random enemy is asked; it must follow a path, point down and be in the upper part of the screen
+note E3DC ; the boss was shot on the way home
+note E42D ; another object may carry the boss now
+note E45F ; shot in the formation: the captured ship attacks alone
+note E4E1 ; then the second ship turns up, moves next to the first one and comes down
+note E5D3 ; the box is 2 pixels wider for the formation
+note E5FD ; X = $xF: the animation phase of the row. In odd phases the enemies are narrower, so the box gets its old size back
+note E8B3 ; a boss that was not hit is destroyed at once, too
+note E8D0 ; dual ship: A = where it was hit, only one half explodes
+note EB6D ; first pass: write the registers of the sounds that own their channel
+note EBCF ; nobody uses the channel: volume 0
+note EBE1 ; second pass (TrackLoop): lengths and new notes
+note EC80 ; half the period for each octave
+
+; ---- versions: segments (src/version.inc) and what differs in Galaga - Demons of Death (U)
+segment D29C SEG_TITLE
+segment D2F5 PRG
+segment EE4D SEG_SONGS
+segment F2CB SEG_SONGS
+segment F7E9 PRG
+segment F83B SEG_TEXTS
+segment FA0C DATA
+segment FCE1 SEG_TITLEDATA
+segment FDA4 DATA
+asm F83D | .ifdef VERSION_U
+asm F83D |   .byte 5, "PAUSE"
+asm F83D |   .byte $FF
+asm F83D | .else
+asm F844 | .endif
+asm FD3D | .ifdef VERSION_U
+asm FD3D |   .word NT2+$280
+asm FD3D |   .byte 29, "TM AND ", $29, " 1981 1988 NAMCO LTD."
+asm FD3D |   .word NT2+$301
+asm FD3D |   .byte 27, "BANDAI CO. LTD. IS LICENSED"
+asm FD3D |   .word NT2+$341
+asm FD3D |   .byte 27, "BY NINTENDO OF AMERICA INC."
+asm FD3D | .else
+asm FD78 | .endif
+asm FDA4 | .ifdef VERSION_U
+asm FDA4 | .segment "DATA"
+asm FDA4 |   .res 195, $FF                 ; the title data was here in the J version
+asm FDA4 | .endif
+
+; ---- code that can never run
+note CA5A ; never happens: the scores are at fixed places, not at the end of a page
+note CD18 ; never happens: BeamTiles does not cross a page here
+note D560 ; never happens: no row of the formation ends a page
+note DEA1 ; never happens: direction 0 was handled above

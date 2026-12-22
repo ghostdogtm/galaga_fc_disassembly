@@ -1,0 +1,1142 @@
+; Constants for immediate operands and data bytes (tools/disasm.py -> src/const.inc). Formats: docstring of load_consts.
+; Left as numbers on purpose: 0 / 1 as clear, flag or step; $FF as -1 (index before the first INX, high byte of a negative
+; number); shift masks inside one calculation.
+
+; ============================ hardware ============================
+BTN_A = $80
+BTN_B = $40
+BTN_SELECT = $20 @padPressed
+BTN_START = $10 @padPressed
+BTN_UP = $08
+BTN_DOWN = $04
+BTN_LEFT = $02
+BTN_RIGHT = $01
+BTN_FIRE = BTN_A|BTN_B @padPressed @padHeld+1
+BTN_START_SELECT = BTN_START|BTN_SELECT @padPressed
+JOY_DATA = $03 @JOY1            ; pad bit and expansion port bit
+CTRL_NMI = $80
+CTRL_SPR_8X16 = $20
+CTRL_BG_1000 = $10 @PPUCTRL     ; background from pattern table 1
+CTRL_NT2 = $02                  ; show name table $2800
+CTRL_ON = CTRL_NMI|CTRL_SPR_8X16|CTRL_BG_1000 @PPUCTRL
+MASK_ON = $1E @ppuMask
+APU_CHANNELS_ON = $0F @SNDCHN
+APU_CONST_VOLUME = $10
+APU_DUTY = $C0
+APU_VOLUME = $0F
+APU_LENGTH = $F8                ; length counter bits of the fourth register
+APU_FRAME_5STEP = $C0 @JOY2     ; frame counter: 5 steps, no IRQ
+PALETTE_ADDR = $3F00
+PALETTE_SIZE = 32
+NT0 = $2000                     ; name table of the game
+NT2 = $2800                     ; name table of the title
+ATTR_OFFSET = $3C0              ; attribute table inside a name table
+NT_ROW = 32
+GAME_SCROLL_X = $F8
+GAME_SCROLL_Y = $E8
+TITLE_SCROLL_Y = 224 @scrollY   ; end of the scrolling
+OAM_PALETTE = $03
+OAM_BEHIND = $20                ; attribute bit: sprite behind the background
+OAM_FLIP_X = $40
+OAM_FLIP_Y = $80
+OAM_FLIPS = OAM_FLIP_X|OAM_FLIP_Y
+SPR_HIDDEN_Y = $F0 @oam
+
+; ============================ memory ============================
+WARM_MARK = $A5 @warmMark
+STACK_TOP = $BF                 ; main loop; the game task has the rest of the page above $01C0
+TASK_STACK = $FD @savedSP       ; below taskStart
+KEPT_RAM = $D0                  ; zero page from here on survives a reset
+RAM_PAGES = 8
+VRAM_BUFFER = $20 @queueData    ; packets built in RAM start here in vramQueue
+PLAYER_STATE = 16               ; bytes of $70-$7F
+PLAYER_PAGE = 192               ; bytes of $0400-$04BF
+PACKET_LENGTH = 2               ; offset in a VRAM packet; the tiles follow
+PACKET_HEADER = 3
+
+; ============================ text ============================
+SPACE = $24
+TILE_PERCENT = $25 @tileBuf+5
+TILE_POINT = $28 @tileBuf+3
+TILE_MILLION = $2B              ; small ship under the score
+TILE_CURSOR = $35
+TILE_LIFE = $4A                 ; 2x2 tiles
+TILE_LIFE_LOW = $4C
+
+; ============================ objects ============================
+struct Object type dir ypos xpos steps path offset behaviour speed yfrac xfrac slot shots param timer repeat ; one of the 14 records from ship on: type (OBJ_FREE = no object), direction 0-23 (AIMED = path left, flies to its slot), time left of the path step, path and offset in it, BEH_* with MIRRORED, speed (SPEED_*), fractions 1/16, formation slot (0 = none), bullets left, param = escorts of a boss, new type of a bee that transforms or 1 for an escort, timer of the transformation, repeats of a path step
+struct Shot dir ypos xpos yfrac xfrac ; shots, 8 bytes per record
+struct Bullet dir ypos xpos frac
+struct Explosion phase ypos xpos score ; score: number of the points shown at the end, 0 = none
+array ship Object
+array ship2 Object
+array enemies Object
+array newObj Object
+array enemyPtr Object
+array shotPtr Shot
+array shots Shot
+array shots2 Shot
+array bullets Bullet
+array explosions Explosion
+array shipExplosion Explosion
+OBJ_SIZE = 16
+OBJECTS = 14                    ; ship, ship2, enemies
+OBJ_FREE = $80
+SHOT_SIZE = 8
+BULLET_SIZE = 4
+EXPLOSION_SIZE = 4
+ENEMIES = 12
+SHOTS = 2
+BULLETS = 8
+EXPLOSIONS = 8
+enum ; Object::type
+TYPE_SHIP = 0
+TYPE_CAPTIVE = 1                ; captured ship, flies as an enemy
+TYPE_BOSS = 2
+TYPE_BOSS_HIT = 3
+TYPE_BUTTERFLY = 4
+TYPE_BEE = 5
+TYPE_TRIO3 = 6                  ; from here on: enemies of the challenging stages and of the transformation
+TYPE_TRIO1 = 7
+TYPE_TRIO2 = 8
+TYPE_CHALLENGE3 = 9
+TYPE_CHALLENGE8 = 10
+TYPE_SPINNER = 11               ; three frames for all directions
+TYPE_BUTTERFLY2 = 12            ; second shape of a transforming bee: TYPE_BUTTERFLY or TYPE_BEE + 8
+TYPE_BEE2 = 13
+endenum
+enum ; directions, 15 degrees each, clockwise
+DIR_UP = 0
+DIR_RIGHT_UP = 3
+DIR_RIGHT = 6
+DIR_RIGHT_DOWN = 9
+DIR_DOWN = 12
+DIR_LEFT = 18
+endenum
+DIRECTIONS = 24
+DIR_QUARTER = 6
+FRACTION = $0F                  ; positions have 4 bits after the point
+HALF_PIXEL = 8
+DIR_MASK = $1F
+AIMED = $20                     ; Object::dir: turned to the slot, bit 7 = keep it
+AIM_FIRST = 11 @aimDir
+AIM_LAST = 13
+enum ; Object::speed, pixels per frame
+SPEED_STOP = $00
+SPEED_1_5 = $20
+SPEED_2 = $40
+SPEED_2_5 = $60
+SPEED_3_25 = $80
+SPEED_4 = $A0
+endenum
+SPEED_STEP = $20
+SPEED_MASK = $E0
+MIRRORED = $80                  ; Object::behaviour: left and right swapped
+enum ; Object::behaviour (index of Behaviours)
+BEH_PATH = 0
+BEH_FLY_TO_SLOT = 1
+BEH_SETTLE = 2
+BEH_REMOVE = 3
+BEH_FLY_OUT = 4
+BEH_START_BEAM = 5
+BEH_WAIT_BEAM = 6
+BEH_TURN_TO_SHIP = 7
+BEH_FLY_OUT_KEPT = 8
+BEH_CAPTIVE_GONE = 9
+BEH_WAIT_Y = 10                 ; followed by y
+BEH_TRANSFORM = 11
+BEH_FLY_OUT_TWIN = 12
+endenum
+OUT_BOTTOM = $E8                ; an object is gone below this y
+OUT_RIGHT = $C0
+SETTLE_DISTANCE = 8
+TOP_ROW_Y = 7                   ; captured ship above the bosses
+FIRST_ROW_Y = $17
+TRANSFORM_FRAMES = $40
+
+; ============================ paths ============================
+STRAIGHT = $00                  ; + time
+TURN_CW = $40                   ; one direction clockwise + time
+TURN_CCW = $80
+REPEAT = $C0                    ; + how often the next step is repeated
+PATH_TIME_MASK = $3F
+PATH_REPEAT_MASK = $1F
+enum ; path commands (index of PathCommands)
+PCMD_X = $E0
+PCMD_Y = $E1
+PCMD_DIR = $E2
+PCMD_SPEED = $E3
+PCMD_FASTER = $E4
+PCMD_SLOWER = $E5
+PCMD_BEHAVIOUR = $E6
+PCMD_MAX_SPEED = $E7            ; when allowMaxSpeed is set
+PCMD_JOIN = $E8                 ; back to the formation, but not during the final attack
+PCMD_APPEAR = $E9               ; to the top of the screen
+PCMD_GOTO = $EA
+PCMD_STAGE_SPEED = $EB
+PCMD_TWIN1 = $EC                ; places the first / second twin of a trio
+PCMD_TWIN2 = $ED
+endenum
+MIRROR_X = $C0                  ; x of a mirrored path = MIRROR_X - x
+APPEAR_ESCORT = $20             ; an escort appears this far from its column
+APPEAR_X = $70                  ; else at random in 64 pixels from here
+APPEAR_X_MIRRORED = $10
+enum ; paths (index of Paths)
+PATH_CHALLENGE1A = 0
+PATH_CHALLENGE1B = 1
+PATH_CHALLENGE2A = 2
+PATH_CHALLENGE2B = 3
+PATH_CHALLENGE3A = 4
+PATH_CHALLENGE3B = 5
+PATH_CHALLENGE3C = 6
+PATH_CHALLENGE4A = 7
+PATH_CHALLENGE4B = 8
+PATH_CHALLENGE4C = 9
+PATH_CHALLENGE5A = $0A
+PATH_CHALLENGE5B = $0B
+PATH_CHALLENGE6A = $0C
+PATH_CHALLENGE6B = $0D
+PATH_CHALLENGE7A = $0E
+PATH_CHALLENGE7B = $0F
+PATH_CHALLENGE8A = $10
+PATH_CHALLENGE8B = $11
+PATH_CHALLENGE8C = $12
+PATH_CHALLENGE8D = $13
+PATH_ENTER_SIDE = $14
+PATH_ENTER_SIDE_INNER = $15
+PATH_ENTER_SIDE_OUTER = $16
+PATH_ENTER_TOP = $17
+PATH_ENTER_TOP_OUTER = $18
+PATH_ENTER_TOP_INNER = $19
+PATH_BEE_DIVE = $1A @newObj+5
+PATH_BEE_DIVE2 = $1B            ; $1B-$1D and $1F are copies that nothing uses
+PATH_BEE_DIVE3 = $1C
+PATH_BEE_DIVE4 = $1D
+PATH_BUTTERFLY_DIVE = $1E
+PATH_BUTTERFLY_DIVE2 = $1F
+PATH_BOSS_DIVE = $20
+PATH_BOSS_BEAM = $21
+PATH_BOSS_LOOP = $22
+PATH_BUTTERFLY_LOOP = $23
+PATH_BEE_LOOP = $24
+PATH_BOSS_CAPTURE = $25
+PATH_CAPTIVE_DIVE = $26
+PATH_ESCORT_DIVE = $27
+PATH_ESCORT_LOOP = $28
+PATH_TRIO1 = $29
+PATH_TRIO1_TWIN = $2A
+PATH_TRIO2 = $2B
+PATH_TRIO2_TWIN = $2C
+PATH_TRIO3 = $2D
+PATH_TRIO3_TWIN = $2E
+PATH_BEE_SWOOP = $2F
+endenum
+PATH_MIRROR = $80               ; in EnterPaths
+
+; ============================ ship ============================
+enum ; shipState (index of ShipStates)
+SHIP_SINGLE = 0
+SHIP_DUAL = 1 @shipState
+SHIP_IN_BEAM = 2 @shipState
+SHIP_CAPTURED = 3 @shipState    ; hangs below the boss that flies home
+SHIP_HELD = 4 @shipState        ; in the formation; the next ship plays
+SHIP_RESCUED = 5 @shipState     ; its boss was shot, it spins
+SHIP_DOCKING = 6 @shipState
+SHIP_CAPTIVE_ATTACKS = 7 @shipState ; its boss was shot in the formation: it attacks and flies away
+SHIP_FALL_BACK = 8 @shipState   ; the boss with the beam was shot
+endenum
+enum ; captive
+CAPTIVE_NONE = 0
+CAPTIVE_HELD = 1 @captive
+CAPTIVE_FLIES = 2 @captive
+CAPTIVE_GONE = $80              ; comes back in the next stage
+endenum
+LOST_CAPTURED = 2               ; shipLost: the same player goes on
+SHIP_Y = $C7 @ship+2 @ship2+2 @shipExplosion+1
+SHIP_START_X = $60 @ship+3
+SHIP_MIN_X = 8
+SHIP_MAX_X = $B8 @shipMaxX
+SHIP_DUAL_MAX_X = $AA @shipMaxX
+SHIP_DUAL_X = 14                ; second ship: x + 14
+SHIP_BEAM_Y = $9B @ship+2 @ship2+2 ; the beam pulls the ship up to here
+CAPTIVE_BELOW = 16              ; captured ship under its boss, or above it
+CAPTIVE_KEPT_Y = $80 @ship2+2   ; boss shot above this line: the ship is lost, below: it falls back
+DOCK_X = $59 @ship+3            ; both ships meet in the middle
+DOCK_X2 = DOCK_X+SHIP_DUAL_X @ship2+3
+CAPTURE_MSG_DELAY = 60 @ship+14
+RESCUE_SPIN = 120 @ship+5
+CAPTURE_STARS = $F0 @starSpeed  ; the stars run backwards
+AUTOFIRE_FRAMES = 20 @autoFire
+SHIP_BOX = 6
+SHIP_WIDTH = 13
+SHIP_DUAL_WIDTH = 27
+SHIP_HIT_BULLET_Y = $C2
+SHIP_HIT_Y = $C4
+SHIP_HIT_BOTTOM = $CC
+SHOT_TOP = $F8                  ; a shot is gone above and right of these
+SHOT_RIGHT = $BC
+FIRE_TOP = $10                  ; enemies fire between y = $10 and $8F
+FIRE_RANGE = $80
+BULLET_SPEED = 2                ; 2 or 3 pixels per frame
+BULLET_LEFT = 4
+BULLET_RANGE = $B8
+SHOT_BOX = 5                    ; a shot hits at -5 ... +5
+SHOT_BOX_SIZE = 11
+SHIP_BOOM = $FF @shipExplosion
+
+; ============================ beam ============================
+enum ; beamState
+BEAM_OFF = 0
+BEAM_HOLD = 1
+BEAM_FULL = 2 @beamState        ; it catches the ship
+BEAM_GROW = 3 @beamState
+BEAM_SHRINK = 4 @beamState
+BEAM_START = $FF @beamState
+endenum
+BEAM_ROWS = 7 @beamRow
+BEAM_ROW_TILES = 6
+BEAM_FULL_TIME = 30 @beamTimer  ; steps of 4 frames
+BEAM_CATCH = $24                ; half of the width in which it catches the ship
+BEAM_STEP = 4                   ; frames
+BEAM_PALETTE_SIZE = 6
+BEAM_LEFT = $14                 ; beamX -> left edge
+
+; ============================ game ============================
+START_LIVES = 3 @lives @livesDigits+1 @extraLifeDigits
+EXTRA_LIFE_STEP = 7             ; extra ships at 30000, 70000, 140000, 210000 ... points
+LIVES_ICONS = 5
+LIVES_WIDTH = 6
+LIVES_DIGITS = 2
+STAGE_DIGITS = 3
+HIT_DIGITS = 3
+COUNT_DIGITS = 8                ; shotsFired, shotsHit
+RATIO_DIGITS = 4
+RATIO_TILES = 6                 ; "99.99%"
+DECIMAL = 10
+SCORE_DIGITS = 7
+SCORE_BYTES = 8                 ; from score1 to score2
+SCORE_TEN_THOUSANDS = 2         ; index of the digit
+SCORE_PAD = 4                   ; zeros in front that are blanked
+SCORE_SIZE = 5                  ; bytes per row of ScoreValues; also index of the tens in a score
+DEFAULT_HIGH_SCORE = 3          ; 30000 points
+HERO_TILES = 5
+TASK_PAGE = $C0                 ; the main loop has the stack from $01C0 on
+STAGES_PER_CYCLE = 4
+STAGE_WRAP = $FC                ; after stage 255
+BADGE_STAGES = 200 @stage       ; "STAGE nnn" instead of badges from here on
+DEMO_FRAMES = 120 @demoTimer    ; the demo goes on that long after its end
+TITLE_SECONDS4 = 3 @frameCount+1 ; high byte of frameCount when the demo starts
+ENEMIES_PER_STAGE = 40 @enemiesLeft @hitCount
+GROUP_SIZE = 8 @groupLeft
+BONUS_COUNTS = 100 @hitCount    ; perfect: 100 times 100 points
+MAX_FLYING = 8 @flyingCount
+FIRE_HOLD = 240 @fireHold
+HERO_MILLIONS = 7               ; from 7 million points on
+TITLE_STAR_SPEED = 6 @starSpeed
+GAME_STAR_MAX_X = $C0 @starMaxX
+TITLE_STAR_MAX_X = $FF @starMaxX
+PLAYER_XOR = 3                  ; 1 <-> 2
+enum ; captureMsg, badgeState
+BADGES_DONE = 0
+BADGES_DRAW = 1
+BADGES_START = $FF @badgeState
+endenum
+BADGE_AREA = 6                  ; 6x6 tiles
+BADGE_FRAMES = 8
+ONE_SECOND = 60
+BLINK = $10                     ; texts blink with this bit of frameCount
+
+; ============================ formation ============================
+SLOT_BLANK = $80                ; in slotQueue: remove the enemy
+SLOT_ROW = $10
+SLOT_COLUMN = $0F
+SLOT_BUTTERFLIES = $10
+SLOT_BEES = $30
+SLOT_LAST = $4F
+ROW_BOSS = 0*SLOT_ROW           ; first slot of each row; + column 0-9
+ROW_BUTTERFLY1 = 1*SLOT_ROW
+ROW_BUTTERFLY2 = 2*SLOT_ROW
+ROW_BEE1 = 3*SLOT_ROW
+ROW_BEE2 = 4*SLOT_ROW
+SLOTS_X = 10
+BOSS_SLOT = 3
+BOSS_SLOT_END = 7
+BOSSES = 4
+BOSS_NOT_HIT = 8                ; JoinFormation: slot + 8 = the boss was not hit yet
+FORM_BOSS_HIT = 1               ; values in formation; the other enemies are 1, too
+FORM_BOSS = 2
+BUTTERFLIES = 16
+BEES = 20
+SLOT_CAPTIVE = 1                ; the place above the boss: not in formation
+SLOT_ROW_MASK = $70
+SLOT_SHIFT = $07                ; SlotTileOfs: whole tiles to the right
+SLOT_TILE = $F8                 ; SlotTileOfs: 8 * number of the shifted tile
+SLOT_COLUMNS = 10               ; places in a row
+SHIFTED = 8                     ; SlotTileOfs: 2+3*SHIFTED = two tiles to the right, shifted tile 3
+ROW_TILES = 24                  ; tiles of a row of the formation
+FORM_CYCLE = 16                 ; steps of an animation phase while the enemies enter
+FORM_CYCLE2 = 12                ; the same, breathing
+ATTR_KEEP_RIGHT = $CF           ; clears the lower left quarter of an attribute byte
+ATTR_KEEP_LEFT = $3F            ; clears the lower right quarter
+FORM_PHASES = 28
+FORM_FULL = 12 @formPhase       ; phases 0-11 while the enemies enter (sideways), 12-27 breathing
+FORM_PARTS = 5 @formRow
+QUEUE_MASK = 7
+enum ; bossDraw
+BOSSDRAW_NOT_HIT = 0              ; bosses in the background are the ones that were not hit
+BOSSDRAW_HIT = 1             ; most are hit: the background shows these
+BOSSDRAW_ALL = 2         ; all in the background, colours by attribute (while enemies enter)
+endenum
+
+; ============================ stages ============================
+enum ; stagePhase (index of StagePhases)
+PHASE_ATTACK = 0
+PHASE_FINAL = 1 @stagePhase     ; few enemies left: no more returning to the formation
+PHASE_ENTER = 2 @stagePhase
+PHASE_CHALLENGE = 3 @stagePhase
+endenum
+NO_BONUS_GROUP = 3 @groupLeft
+FIRST_RANK = $FF @rank          ; + 1 for the first stage
+RANKS = 20
+RANK_BYTES = 8                  ; bytes per row of RankParams, two parameters each
+ENTER_COLUMNS = 10              ; bytes per row of EnterPaths and of the intervals
+MAX_ESCORTS = 2
+RANK_LOOP = 17                  ; after the last one ranks 17-19 are repeated
+BOSS_ATTR = $A5 @bossAttrs @bossAttrs+1
+SCRIPT_CAPTIVE = SLOT_CAPTIVE              ; EnterScript: the captured ship joins with this wave
+SCRIPT_EXTRA = 0                ; an extra enemy that does not stay, when extraLeft is not 0
+SCRIPT_WAVE_END = $FE
+SCRIPT_END = $FF
+CHALLENGE_WAVE_DELAY = 60
+CHALLENGES = 8
+CHALLENGE_WRAP = $F8
+TRANSFORM_MIN = 5               ; a bee transforms when 5-10 enemies are left
+TRANSFORM_RANGE = 6
+TWIN1 = $C0                     ; objects of the twins, offset from ship
+TWIN2 = $D0
+ATTACK_SECONDS1 = 48 @stageSeconds
+ATTACK_SECONDS2 = 96 @stageSeconds
+LEFT_MANY = 30 @enemiesLeft
+LEFT_SOME = 20 @enemiesLeft
+LEFT_FEW = 10 @enemiesLeft
+
+; ============================ points ============================
+enum ; rows of ScoreValues
+SCORE_3000 = 0
+SCORE_2000 = 1
+SCORE_1600 = 2
+SCORE_1500 = 3
+SCORE_1000 = 4
+SCORE_800 = 5
+SCORE_500 = 6
+SCORE_400 = 7
+SCORE_160 = 8
+SCORE_150 = 9
+SCORE_100 = $0A
+SCORE_80 = $0B
+SCORE_50 = $0C
+SCORE_10000 = $0D               ; never used: the perfect bonus is counted in steps of 100
+endenum
+SCORE_SPRITES = 8               ; the first 8 are shown as a sprite: number 8 - index
+
+; ============================ explosions ============================
+BOOM_START = $FF
+BOOM_PHASE2 = $FA               ; Explosion::phase counts down
+BOOM_PHASE3 = $F4
+BOOM_PHASE4 = $EE
+BOOM_SCORE = $EB
+BOOM_END = $C3
+SHIPBOOM_PHASE2 = $F8
+SHIPBOOM_PHASE3 = $F0
+SHIPBOOM_PHASE4 = $E8
+SHIPBOOM_END = $E0
+
+; ============================ sprite tiles ============================
+SPR_STAR = $FE
+SPR_BOOM1 = $D1
+SPR_BOOM2 = $D5
+SPR_BOOM3 = $D9                 ; 32x32
+SPR_BOOM4 = $DD
+SPR_SHIPBOOM1 = $E1
+SPR_SHIPBOOM2 = $E5
+SPR_SHIPBOOM3 = $E9
+SPR_SHIPBOOM4 = $ED
+SPR_BOSS_A = $71                ; the tiles of the background, as sprites
+SPR_BOSS_B = $75
+SPR_NEXT = 2                    ; right half of a 16x16 sprite
+SPR_TRIO1 = $82                 ; its first frame has a right half elsewhere
+SPR_TRIO1_RIGHT = $FC
+SPR_MARGIN = 8                  ; sprites may be 8 lines above the screen
+SHAPE_TILES = 26                 ; tiles of an enemy: 7 pictures from up to right, the first and last have one half
+ROT_TILE = $3E                  ; RotationTiles: offset of the tile; bits 6-7 = OAM_FLIPS
+LAYOUT_SWAPPED = 2              ; sprLayout: the halves are flipped and change places
+SHOT_X = 4                      ; a shot is in the middle of 16 pixels
+MIRROR_OVERLAP = 7              ; symmetric sprites are 15 pixels wide
+BOOM_BORDER = 8                 ; a 32x32 explosion begins 8 pixels up and left
+BOOM_HALF = 16
+STARS = 64
+STAR_SIZE = 3
+FIXED_STARS = 14
+STAR_BLINK = $10
+SPR_MAX_X = $C1                 ; the side panel starts here
+SPR_BEHIND_Y = $88              ; objects below it go behind the texts
+
+; ============================ background tiles ============================
+TILE_BOSS1 = $70                ; 2x2 tiles; animation phase 1 and 2
+TILE_BOSS2 = $74
+TILE_BOSS1_NEXT = $72
+TILE_BOSS_HALF = $78            ; phase 2, between two columns
+TILE_BOSS_RIGHT = $7A
+TILE_BOSS_LEFT = $7C
+TILE_BOSS_JOINED = $7E          ; right half of one and left half of the next boss
+TILE_BUTTERFLIES = $80
+TILE_BEES = $9C
+
+; ============================ sound ============================
+enum ; sounds; a lower number has priority on its channel
+SND_PAUSE = 0
+SND_EXTRA_LIFE1 = 1
+SND_EXTRA_LIFE2 = 2
+SND_START1 = 3
+SND_START2 = 4
+SND_START3 = 5
+SND_RESULT_ECHO = 6             ; SND_START1 with a delay: result of a challenging stage
+SND_CHALLENGE1 = 7
+SND_CHALLENGE2 = 8
+SND_CHALLENGE3 = 9
+SND_PERFECT1 = $0A
+SND_PERFECT2 = $0B
+SND_PERFECT3 = $0C
+SND_CAPTURED1 = $0D
+SND_CAPTURED2 = $0E
+SND_CAPTURED3 = $0F
+SND_RESCUED1 = $10
+SND_RESCUED2 = $11
+SND_RESCUED3 = $12
+SND_CAPTIVE_LOST1 = $13
+SND_CAPTIVE_LOST2 = $14
+SND_CAPTIVE_LOST3 = $15
+SND_RESULTS1 = $16
+SND_RESULTS2 = $17
+SND_RESULTS3 = $18
+SND_TRANSFORM = $19
+SND_BADGE = $1A
+SND_BEAM = $1B @StopSound
+SND_BOSS_HIT = $1C
+SND_BOSS_KILLED = $1D
+SND_BUTTERFLY = $1E
+SND_BEE = $1F
+SND_DIVE = $20
+SND_SHIP_PULLED = $21 @StopSound
+SND_SHOT = $22
+SND_SHIP_EXPLOSION = $23
+SND_FORMATION1 = $24
+SND_FORMATION2 = $25
+SND_BONUS_COUNT = $26 @StopSound
+endenum
+indexed sndRequest SND_
+struct Track channel ctrl sweep timerLo timerHi pos length left ; state of a sound: channel (CH_WRITTEN is added when its registers are written), copies of the 4 registers, offset in the song, length of the notes, frames left
+array trackPtr Track
+SOUNDS = 39
+TRACK_SIZE = 8
+SND_PLAYING = 2
+CHANNELS = 4
+CH_SQUARE1 = 1
+CH_SQUARE2 = 2
+CH_TRIANGLE = 3
+CH_NOISE = 4
+CH_WRITTEN = 4
+SND_REST = $60                  ; no new note: only the length passes
+SND_LEN = $60                   ; + frames of the following notes
+NOTE_PITCH = $F8                ; bits of a note
+NOTE_OCTAVE = $07
+NOTE_A = $00                    ; note = pitch + octave, octave 0 starts at 55 Hz
+NOTE_AS = $08
+NOTE_B = $10
+NOTE_C = $18
+NOTE_CS = $20
+NOTE_D = $28
+NOTE_DS = $30
+NOTE_E = $38
+NOTE_F = $40
+NOTE_FS = $48
+NOTE_G = $50
+NOTE_GS = $58
+enum ; sound commands (index of SoundCommands)
+SCMD_END = $E8
+SCMD_DUTY = $E9
+SCMD_ENVELOPE = $EA             ; volume and envelope bits of the control register
+SCMD_VOLUME = $EB
+SCMD_SWEEP = $EC
+SCMD_LENGTH = $ED
+SCMD_CONTROL = $EE              ; the whole control register
+SCMD_LOOP_RESET = $EF
+SCMD_LOOP1 = $F0                ; n, offset: jump there until it was reached n times
+SCMD_LOOP2 = $F1
+SCMD_LOOP3 = $F2
+SCMD_EXIT1 = $F3                ; n, offset: jump there the nth time
+SCMD_EXIT2 = $F4
+SCMD_EXIT3 = $F5
+SCMD_NTH1 = $F6                 ; the same with other counters
+SCMD_NTH2 = $F7
+SCMD_NTH3 = $F8
+SCMD_JUMP = $F9
+endenum
+
+; ============================ places on the screen ============================
+HUD_HIGH_SCORE = NT0+$098
+HUD_SCORE1 = NT0+$118
+HUD_SCORE2 = NT0+$198
+HUD_LIVES = NT0+$1F8
+HUD_LIVES_NUMBER = NT0+$27C
+HUD_BADGES = NT0+$2B8
+HUD_STAGE = NT0+$2DB
+TITLE_HIGH_SCORE = NT2+$04B
+TITLE_SCORE1 = NT2+$042
+TITLE_SCORE2 = NT2+$054
+MSG_STAGE_NUMBER = NT0+$1AD
+MSG_STAGE = NT0+$1A7
+MSG_PLAYER = NT0+$1A8
+MSG_PLAYER_NUMBER = NT0+$1AF
+MSG_HITS = NT0+$172
+MSG_BONUS = NT0+$1E7
+MSG_BONUS_ZEROS = NT0+$1EA
+RESULT_SHOTS = NT0+$1AF
+RESULT_HITS = NT0+$20F
+RESULT_RATIO = NT0+$272
+FORMATION_NT = NT0+$42          ; tile of slot 0; $44 with the space for the shifted tiles
+BOSS_ATTRS = NT0+ATTR_OFFSET+2
+
+; ============================ operands ============================
+use C018 KEPT_RAM
+use C024 RAM_PAGES-1
+use C038 DEFAULT_HIGH_SCORE
+use C05D GAME_SCROLL_X
+use C061 GAME_SCROLL_Y
+use C09D C999 BLINK
+use C0BD C0F3 TASK_PAGE
+use C0E0 >oam
+use C147 C1B4 C256 SPACE
+use C198 PACKET_LENGTH
+use C19D PACKET_HEADER
+use C222 C295 >PALETTE_ADDR
+use C23B >NT2
+use C240 D2FC >NT0
+use C252 >ATTR_OFFSET
+use C254 <ATTR_OFFSET
+use C266 CA52 CB4C CC05 D558 NT_ROW
+use C299 PALETTE_SIZE
+use C2DE BTN_A
+use C335 CF8F <shotsFired
+use C339 CFA3 <shotsHit
+use C33D CF91 CFA5 >shotsFired
+use C341 C349 C367 C37E C38F CF8A CF9E COUNT_DIGITS-1
+use C38A RATIO_DIGITS
+use C398 C3A9 C8D1 C8D5 C923 C927 DECIMAL
+use C3C2 DECIMAL-1
+use C3CD CD3A PLAYER_PAGE
+use C3E0 PLAYER_STATE-1
+use CD44 PLAYER_STATE
+use C472 AIM_FIRST
+use C477 AIM_LAST+1
+use C47B AIM_LAST
+use C4A0 CD5F DA14 DFE0 DFE7 E112 E360 E3D1 E51E E5C1 E751 E77F E7AE E8F4 E904 OBJ_FREE
+use C4AB >ship
+use C4AF OBJECTS
+use C4B1 C5EB C5FE DB75 DB89 DBAA E43D E5CA E8AA OBJ_SIZE
+use C4B8 C530 <bullets
+use C4C0 C53C E1C1 E21A E868 BULLET_SIZE
+use C4C4 C538 BULLETS
+use C4C9 C507 E54E <shots
+use C4CD C50B E552 >shots
+use C4D1 C513 E0BC E0F6 E57A E58A SHOT_SIZE
+use C4D5 C50F SHOTS*2
+use C4E1 C710 <explosions
+use C4E5 C714 >explosions
+use C4E9 C728 E7EA EXPLOSION_SIZE
+use C4ED C718 EXPLOSIONS
+use E7EC EXPLOSIONS*EXPLOSION_SIZE
+use C522 >ship
+use C526 2
+use C582 $100-STARS*STAR_SIZE
+use C594 STAR_BLINK
+use C5AB SPR_STAR
+use C5B3 F801 F803 OAM_PALETTE
+use C5B5 C66F OAM_BEHIND
+use C5D4 ENEMIES
+use C5D8 >enemies
+use C5E1 DB92 <enemies
+use C5F4 <(enemies+(ENEMIES-1)*OBJ_SIZE)
+use C607 C663 Object::ypos
+use C62A C67B Object::dir
+use C613 Object::type
+use C6E0 Shot::ypos
+use C704 Shot::xpos
+use C71C Explosion::phase
+use C750 Explosion::score
+use C782 Explosion::ypos
+use C798 Explosion::xpos
+use C60C C6E7 SPR_MARGIN
+use C60E C6E9 SPR_HIDDEN_Y
+use C626 TYPE_SPINNER*2+1
+use C62E C67F C6F3 DBFA DE8C DEF4 DF6A DF85 DFA3 E0C6 E19B DIR_MASK
+use C634 C6F9 OAM_FLIPS
+use C63A C845 C87B OAM_FLIP_X
+use C817 OAM_FLIP_Y
+use C82D OAM_FLIPS
+use C63E C859 LAYOUT_SWAPPED
+use C645 ROT_TILE
+use C652 SPR_TRIO1
+use C656 SPR_TRIO1_RIGHT
+use C65F C688 C7D8 C803 C84E SPR_NEXT
+use C669 SPR_BEHIND_Y
+use C696 D3A2 BOSSDRAW_ALL
+use C69A D43B D46E D685 BOSSES-1
+use C6C3 SPR_BOSS_A
+use C6C7 SPR_BOSS_B-SPR_BOSS_A-1
+use C709 SHOT_X
+use C736 BOOM_PHASE2
+use C73A BOOM_PHASE3
+use C73E BOOM_PHASE4
+use C742 BOOM_SCORE
+use C746 BOOM_END
+use C76C SPR_BOOM1
+use C770 SPR_BOOM1+SPR_NEXT
+use C776 SPR_BOOM2
+use C77A SPR_BOOM2+SPR_NEXT
+use C790 SPR_BOOM3
+use C794 SPR_BOOM4
+use C7B1 SHIPBOOM_PHASE2
+use C7B5 SHIPBOOM_PHASE3
+use C7B9 SHIPBOOM_PHASE4
+use C7BD SHIPBOOM_END
+use C7C7 SPR_SHIPBOOM1
+use C7CB SPR_SHIPBOOM2
+use C7CF SPR_SHIPBOOM3
+use C7D3 SPR_SHIPBOOM4
+use C7ED C7F4 BOOM_BORDER
+use C80D C825 C83B BOOM_HALF
+use C86F 8
+use C882 MIRROR_OVERLAP
+use C888 SPR_MAX_X
+use C8B6 SCORE_SIZE-1
+use C8BE CA09 CD1F <score1
+use C8C2 CA17 <score2
+use CA25 <highScore
+use C8C7 SCORE_SIZE
+use C8EA CA2D CA4D SCORE_DIGITS-1
+use C91C C921 EXTRA_LIFE_STEP
+use C9E3 >TITLE_HIGH_SCORE
+use C9E7 <TITLE_HIGH_SCORE
+use C9EE <TITLE_SCORE1
+use C9FA <TITLE_SCORE2
+use CA01 <HUD_SCORE1
+use CA05 >HUD_SCORE1
+use CA0F <HUD_SCORE2
+use CA13 >HUD_SCORE2
+use CA1D <HUD_HIGH_SCORE
+use CA21 >HUD_HIGH_SCORE
+use CA37 SCORE_PAD
+use C156 CA5C CFC7 <tileBuf
+use CFC9 C158 >tileBuf
+use CA65 HERO_MILLIONS
+use CA6B CA74 SCORE_DIGITS-2
+use CA6D CBDE CC12 D3D6 D564 D647 D6AF D6BF D6C9 D6D0 D776 SPACE
+use CA76 TILE_MILLION
+use CA84 HERO_TILES-1
+use CA91 CB3E <HUD_BADGES
+use CA95 CB42 >HUD_BADGES
+use CA99 BADGE_AREA
+use CAB5 BADGE_FRAMES-1
+use CAD9 <HUD_STAGE
+use CADD >HUD_STAGE
+use CAE5 CDA4 STAGE_DIGITS
+use CAE7 CD9C D070 <stageDigits
+use CAE9 CDA0 D072 >stageDigits
+use CB28 D5F8 NT_ROW-1
+use CB2A BADGE_AREA+1
+use CB2F 2*NT_ROW
+use CB31 D5E9 $100-NT_ROW
+use CB73 CB77 LIVES_ICONS
+use CB85 CBA2 CBC6 LIVES_ICONS+1
+use CB8A CBB2 CBD7 <livesDigits
+use CB8E CBB6 CBD9 >livesDigits
+use CB92 CBBA LIVES_DIGITS
+use CBCA <HUD_LIVES_NUMBER
+use CBCE >HUD_LIVES_NUMBER
+use CBE6 TILE_LIFE
+use CC16 TILE_LIFE_LOW
+use CBF8 CC20 <HUD_LIVES
+use CBFC CC24 >HUD_LIVES
+use CC28 LIVES_WIDTH
+use CC3C BEAM_STEP-1
+use CC7F BEAM_LEFT
+use CCDD BEAM_PALETTE_SIZE
+use CCE1 2*BEAM_PALETTE_SIZE
+use CD1A BEAM_ROW_TILES
+use CD29 3*SCORE_BYTES-1
+use CD7B FORM_FULL+3
+use CD80 D74C DA45 D415 BOSSES
+use CDB1 STAGE_WRAP
+use CDF4 CF2F PLAYER_XOR
+use CDFA TITLE_SECONDS4-1
+use CEDA CEFC D047 D0DE D20A E998 ONE_SECOND
+use CF5F D1D8 3*ONE_SECOND
+use D007 D15C 2*ONE_SECOND
+use D07B D0B1 D0BA 90
+use D0ED 80
+use D107 96
+use D187 216
+use D163 D16F 10
+use CF73 5
+use D2B6 11
+use CF82 <RESULT_SHOTS
+use CF86 >RESULT_SHOTS
+use CF96 <RESULT_HITS
+use CF9A >RESULT_HITS
+use CFB9 <RESULT_RATIO
+use CFBD >RESULT_RATIO
+use CFC5 RATIO_TILES
+use D055 STAGES_PER_CYCLE-1
+use D063 <MSG_STAGE_NUMBER
+use D067 >MSG_STAGE_NUMBER
+use D089 9
+use D08B <MSG_STAGE
+use D08D >MSG_STAGE
+use D126 <MSG_HITS
+use D12A >MSG_HITS
+use D1B4 D21C E721 <hitDigits
+use D133 <(hitDigits+1)
+use D135 D21E >hitDigits
+use D1BC D218 E729 HIT_DIGITS
+use D1AA SCORE_100
+use D1D1 <MSG_BONUS_ZEROS
+use D1D3 >MSG_BONUS_ZEROS
+use D210 <MSG_BONUS
+use D214 >MSG_BONUS
+use D280 <MSG_PLAYER_NUMBER
+use D284 >MSG_PLAYER_NUMBER
+use D28C <player
+use D28E >player
+use D293 <MSG_PLAYER
+use D295 >MSG_PLAYER
+use D297 8
+use D2C5 $FF-CTRL_NT2
+use D317 CTRL_NT2
+use D30D GAME_SCROLL_X
+use D311 GAME_SCROLL_Y
+use D33A FORM_CYCLE-1
+use D37C FORM_CYCLE2
+use D38B FORM_PHASES
+use D3BD SLOT_ROW
+use D3C3 D5F0 D6DD D76C >NT0
+use D3C9 >formation
+use D3CD D603 D7E6 formationPhase-formation
+use D3D4 ROW_TILES-1
+use D508 ROW_TILES
+use D3EC <(FORMATION_NT+2*BOSS_SLOT)
+use D3F0 2*BOSSES
+use D3F8 D783 TILE_BOSS1
+use D3FC D787 TILE_BOSS2
+use D423 D534 D62B D69B D701 SLOT_SHIFT
+use D431 D53C D638 SLOT_TILE
+use D426 <(FORMATION_NT+2)
+use D42A 11
+use D47E D4B4 DF31 E63A BOSS_SLOT
+use D4A7 D4F7 E65A BOSS_SLOT_END
+use D489 D715 TILE_BOSS1
+use D48D D719 TILE_BOSS1_NEXT
+use D4C5 D72D D73E TILE_BOSS_JOINED
+use D4CA D6D6 D727 TILE_BOSS_LEFT
+use D4CE D731 TILE_BOSS_HALF
+use D4EB D501 D6C5 D738 TILE_BOSS_RIGHT
+use D50F D610 TILE_BUTTERFLIES
+use D518 D615 TILE_BEES
+use D514 SLOT_BEES/SLOT_ROW
+use D54D E635 SLOTS_X
+use D572 SLOT_BLANK
+use D5DB $FF-SLOT_BLANK
+use D57E D595 D5AA D5DF D7F5 E5F9 E7D3 SLOT_BUTTERFLIES
+use D583 D5AF D60C DE06 E7D7 SLOT_BEES
+use D599 D59D DEBB BOSS_NOT_HIT
+use D5C3 D796 QUEUE_MASK
+use D5EB NT_ROW
+use D601 SLOT_ROW_MASK
+use D620 D7F9 DB3D E633 SLOT_COLUMN
+use D656 <BOSS_ATTRS
+use D65A >BOSS_ATTRS
+use D660 <bossAttrs
+use D662 >bossAttrs
+use D6A5 D70B <(NT0+2*NT_ROW)
+use D768 <FORMATION_NT
+use D75F D7C3 D7D1 E78E FORM_FULL
+use D7A5 BOSS_SLOT
+use D7AA ATTR_KEEP_RIGHT
+use D7AE ATTR_KEEP_LEFT
+use D803 E60A $F0
+use D806 D80E FIRST_ROW_Y
+use D828 CHALLENGE_WRAP
+use D82C CHALLENGES-1
+use D836 D873 ENTER_COLUMNS-1
+use D83E TYPE_BOSS
+use D903 SCRIPT_END
+use D90F CHALLENGE_WAVE_DELAY
+use D94C SCRIPT_CAPTIVE
+use D95D TYPE_CAPTIVE
+use D964 ship2-ship
+use D99C PATH_MIRROR
+use D9A2 $FF-PATH_MIRROR
+use D9D6 TRANSFORM_MIN
+use D9D8 TRANSFORM_RANGE
+use D9E8 BEES+BUTTERFLIES
+use DA18 DDD3 TWIN1
+use DA1D DDD7 TWIN2
+use DA51 FORM_BOSS+TYPE_BOSS
+use DA58 DB43 DDB8 DED3 E004 E034 E474 MIRRORED
+use DA69 PATH_BOSS_BEAM
+use DA73 PATH_BOSS_DIVE
+use DA7F SLOT_ROW-1
+use DAA1 DAF0 TYPE_BUTTERFLY
+use DAA7 PATH_ESCORT_DIVE
+use DAB2 MAX_ESCORTS
+use DAE9 BUTTERFLIES
+use DAF4 PATH_BUTTERFLY_DIVE
+use DB19 BEES
+use DB20 TYPE_BEE
+use DB24 PATH_BEE_DIVE
+use DB31 OBJ_SIZE-1
+use DB3F SLOTS_X/2
+use DB49 TYPE_TRIO3
+use DB6C enemies-ship
+use DB7A HALF_PIXEL
+use DB8E >enemies
+use DB9A <ship2
+use DBAE <shots
+use DBBA E194 $FF-MIRRORED
+use DBDD DBF0 SPEED_MASK
+use DC09 DC27 E13B E204 FRACTION
+use DC1B E106 DIR_QUARTER
+use DC64 DEA1 DFA1 DIRECTIONS-1
+use DC76 DCF7 DE96 DF7C DF93 E534 E544 DIRECTIONS
+use DC80 PATH_TIME_MASK
+use DC9B DCA6 PATH_REPEAT_MASK
+use DCD1 MIRROR_X
+use DD0C DD1C DD2F SPEED_4
+use DD11 DD21 SPEED_STEP
+use DD3A DEDB SPEED_2_5
+use DD3F SPEED_2
+use DD6C DD73 APPEAR_ESCORT
+use DD85 APPEAR_X
+use DD8B APPEAR_X_MIRRORED
+use DDAB BEH_FLY_TO_SLOT
+use DDD9 DE28 SPEED_1_5
+use DDE7 Object::steps
+use DDF7 TRANSFORM_FRAMES
+use DE0A TYPE_BUTTERFLY
+use DDFD TYPE_BUTTERFLY2-TYPE_BUTTERFLY
+use DE33 BEH_SETTLE
+use DE41 DE61 DF2D SLOT_CAPTIVE
+use DE65 DF44 E3EB E413 TOP_ROW_Y
+use DE91 DF76 DIRECTIONS/2
+use DEB1 TYPE_CAPTIVE
+use DEB5 E8B9 TYPE_BOSS
+use DED5 BEH_TURN_TO_SHIP
+use DF39 BOSS_SLOT_END-1
+use DF5B SETTLE_DISTANCE
+use DFBA AIMED
+use DFCF E1F9 OUT_BOTTOM
+use DFD6 OUT_RIGHT
+use E006 BEH_WAIT_BEAM
+use E0A1 BTN_FIRE
+use E101 SHOT_TOP
+use E10E SHOT_RIGHT
+use E12C E4C6 SHIP_DUAL_X
+use E189 7*OBJ_SIZE
+use E19E DIR_RIGHT
+use E1A0 DIR_LEFT-DIR_RIGHT+1
+use E1A8 FIRE_TOP
+use E1AA FIRE_RANGE
+use E1C4 E21D E86C BULLETS*BULLET_SIZE
+use E1F5 BULLET_SPEED
+use E212 BULLET_LEFT
+use E214 BULLET_RANGE
+use E250 BEAM_CATCH
+use E258 2*BEAM_CATCH
+use E2A0 $FF-BTN_LEFT-BTN_RIGHT
+use E2EA SHIP_MIN_X
+use E31F SND_SHIP_PULLED
+use E365 TYPE_CAPTIVE
+use E376 PATH_BOSS_CAPTURE
+use E39F E451 CAPTIVE_BELOW
+use E3C6 E513 Object::xpos
+use E3F7 LOST_CAPTURED
+use E440 ENEMIES*OBJ_SIZE
+use E467 Object::repeat-Object::steps
+use E479 PATH_CAPTIVE_DIVE
+use E560 E56C SHOT_BOX
+use E564 E570 SHOT_BOX_SIZE
+use E599 E87C enemies-ship2
+use E5CF E8AE shots-ship2
+use E5D9 SLOT_LAST
+use E5F0 SLOT_ROW
+use E66C E670 TYPE_TRIO3-1
+use E692 SCORE_1000
+use E6F4 SCORE_160
+use E706 E718 SCORE_100
+use E767 SCORE_SPRITES
+use E777 FORM_BOSS_HIT
+use E79F FORM_BOSS
+use E7F5 BOOM_START
+use E826 SHIP_WIDTH
+use E82D SHIP_DUAL_WIDTH
+use E837 SHIP_BOX
+use E84C SHIP_HIT_BULLET_Y
+use E890 SHIP_HIT_Y
+use E850 E894 SHIP_HIT_BOTTOM
+use E8DB SHIP_DUAL_X+2
+use E934 RANKS
+use E938 RANK_LOOP
+use E945 RANK_BYTES
+use E9B8 ATTACK_SECONDS2
+use E9D0 ATTACK_SECONDS1
+use E9EA LEFT_SOME
+use E9F0 LEFT_FEW
+use EB3D EB7B EBEC EDD6 <sndTracks
+use EB41 EB7F EBF0 EDCA >sndTracks
+use EB53 EBC1 EC13 TRACK_SIZE
+use EB5C EB61 SOUNDS
+use EB89 EB8E EBA5 EC9A CH_WRITTEN+1
+use EC9F CH_WRITTEN
+use EBDA EBDC APU_CONST_VOLUME
+use EBE4 CHANNELS
+use EBFE SND_PLAYING
+use EC4D CH_NOISE
+use EC60 ECB5 SCMD_END
+use EC64 SND_REST
+use ECAD SND_LEN
+use EC6B NOTE_PITCH
+use EC7B NOTE_OCTAVE
+use EC8B APU_LENGTH
+use ECF5 $FF-APU_DUTY
+use ED07 APU_DUTY
+use ED19 $FF-APU_VOLUME
+use ED42 nthCounters+2-loopCounters
+use F7F7 FIXED_STARS*STAR_SIZE
+use F808 STARS*STAR_SIZE
+use C00F STACK_TOP
+use C012 C030 WARM_MARK
+
+; ============================ data ============================
+data FDBD TYPE_BEE, TYPE_BUTTERFLY, TYPE_BOSS, TYPE_BUTTERFLY, TYPE_BUTTERFLY, TYPE_BUTTERFLY, TYPE_BEE, TYPE_BEE, TYPE_BEE, TYPE_BEE
+data FDC7 TYPE_BEE, TYPE_BUTTERFLY, TYPE_CHALLENGE3, TYPE_TRIO1, TYPE_SPINNER, TYPE_TRIO2, TYPE_TRIO3, TYPE_CHALLENGE8
+data DA23 TYPE_TRIO1, TYPE_TRIO2, TYPE_TRIO3
+data DA26 PATH_TRIO1, PATH_TRIO2, PATH_TRIO3
+data D86F SCORE_1000, SCORE_1500, SCORE_2000, SCORE_3000
+data E6F1 SCORE_400, SCORE_800, SCORE_1600
+data E80A SCORE_150, SCORE_80, SCORE_80, SCORE_50, SCORE_50
+data CC32 0, 2, 4, 3*NT_ROW+0, 3*NT_ROW+2, 3*NT_ROW+4
+data FDCF PATH_ENTER_TOP|PATH_MIRROR, PATH_ENTER_TOP, PATH_ENTER_SIDE, PATH_ENTER_SIDE, PATH_ENTER_SIDE|PATH_MIRROR, PATH_ENTER_SIDE|PATH_MIRROR, PATH_ENTER_TOP|PATH_MIRROR, PATH_ENTER_TOP|PATH_MIRROR, PATH_ENTER_TOP, PATH_ENTER_TOP
+data FDD9 PATH_ENTER_TOP|PATH_MIRROR, PATH_ENTER_TOP, PATH_ENTER_SIDE_INNER, PATH_ENTER_SIDE_OUTER, PATH_ENTER_SIDE_INNER|PATH_MIRROR, PATH_ENTER_SIDE_OUTER|PATH_MIRROR, PATH_ENTER_TOP_OUTER|PATH_MIRROR, PATH_ENTER_TOP_INNER|PATH_MIRROR, PATH_ENTER_TOP_OUTER, PATH_ENTER_TOP_INNER
+data FDE3 PATH_ENTER_TOP|PATH_MIRROR, PATH_ENTER_TOP, PATH_ENTER_SIDE, PATH_ENTER_SIDE|PATH_MIRROR, PATH_ENTER_SIDE|PATH_MIRROR, PATH_ENTER_SIDE, PATH_ENTER_TOP, PATH_ENTER_TOP|PATH_MIRROR, PATH_ENTER_TOP|PATH_MIRROR, PATH_ENTER_TOP
+data FDED PATH_CHALLENGE1A, PATH_CHALLENGE1A|PATH_MIRROR, PATH_CHALLENGE1B, PATH_CHALLENGE1B, PATH_CHALLENGE1B|PATH_MIRROR, PATH_CHALLENGE1B|PATH_MIRROR, PATH_CHALLENGE1A|PATH_MIRROR, PATH_CHALLENGE1A|PATH_MIRROR, PATH_CHALLENGE1A, PATH_CHALLENGE1A
+data FDF7 PATH_CHALLENGE2A, PATH_CHALLENGE2A|PATH_MIRROR, PATH_CHALLENGE2B, PATH_CHALLENGE2B|PATH_MIRROR, PATH_CHALLENGE2B, PATH_CHALLENGE2B|PATH_MIRROR, PATH_CHALLENGE2A|PATH_MIRROR, PATH_CHALLENGE2A|PATH_MIRROR, PATH_CHALLENGE2A, PATH_CHALLENGE2A
+data FE01 PATH_CHALLENGE3A, PATH_CHALLENGE3B, PATH_CHALLENGE3C, PATH_CHALLENGE3C|PATH_MIRROR, PATH_CHALLENGE3C, PATH_CHALLENGE3C|PATH_MIRROR, PATH_CHALLENGE3A, PATH_CHALLENGE3B, PATH_CHALLENGE3A|PATH_MIRROR, PATH_CHALLENGE3B|PATH_MIRROR
+data FE0B PATH_CHALLENGE4A, PATH_CHALLENGE4B, PATH_CHALLENGE4C, PATH_CHALLENGE4C, PATH_CHALLENGE4C|PATH_MIRROR, PATH_CHALLENGE4C|PATH_MIRROR, PATH_CHALLENGE4A, PATH_CHALLENGE4B, PATH_CHALLENGE4A|PATH_MIRROR, PATH_CHALLENGE4B|PATH_MIRROR
+data FE15 PATH_CHALLENGE5A, PATH_CHALLENGE5A, PATH_CHALLENGE5B, PATH_CHALLENGE5B, PATH_CHALLENGE5B|PATH_MIRROR, PATH_CHALLENGE5B|PATH_MIRROR, PATH_CHALLENGE5A, PATH_CHALLENGE5A, PATH_CHALLENGE5A|PATH_MIRROR, PATH_CHALLENGE5A|PATH_MIRROR
+data FE1F PATH_CHALLENGE6A, PATH_CHALLENGE6A, PATH_CHALLENGE6B, PATH_CHALLENGE6B|PATH_MIRROR, PATH_CHALLENGE6B, PATH_CHALLENGE6B|PATH_MIRROR, PATH_CHALLENGE6A, PATH_CHALLENGE6A, PATH_CHALLENGE6A|PATH_MIRROR, PATH_CHALLENGE6A|PATH_MIRROR
+data FE29 PATH_CHALLENGE7A, PATH_CHALLENGE7A, PATH_CHALLENGE7B, PATH_CHALLENGE7B, PATH_CHALLENGE7B|PATH_MIRROR, PATH_CHALLENGE7B|PATH_MIRROR, PATH_CHALLENGE7A, PATH_CHALLENGE7A, PATH_CHALLENGE7A|PATH_MIRROR, PATH_CHALLENGE7A|PATH_MIRROR
+data FE33 PATH_CHALLENGE8A, PATH_CHALLENGE8B, PATH_CHALLENGE8C, PATH_CHALLENGE8D, PATH_CHALLENGE8C|PATH_MIRROR, PATH_CHALLENGE8D|PATH_MIRROR, PATH_CHALLENGE8A, PATH_CHALLENGE8B, PATH_CHALLENGE8A|PATH_MIRROR, PATH_CHALLENGE8B|PATH_MIRROR
+data FE8F ROW_BEE1+4, ROW_BUTTERFLY1+4, SCRIPT_EXTRA, SCRIPT_EXTRA
+data FE93 ROW_BEE1+5, ROW_BUTTERFLY1+5, ROW_BEE2+4, ROW_BUTTERFLY2+4
+data FE97 ROW_BEE2+5, ROW_BUTTERFLY2+5, SCRIPT_EXTRA, SCRIPT_EXTRA
+data FE9B SCRIPT_WAVE_END
+data FE9C ROW_BOSS+3, ROW_BUTTERFLY1+3, ROW_BOSS+4, ROW_BUTTERFLY1+6
+data FEA0 SCRIPT_EXTRA, SCRIPT_EXTRA, ROW_BOSS+5, ROW_BUTTERFLY2+3
+data FEA4 SCRIPT_EXTRA, SCRIPT_EXTRA, ROW_BOSS+6, ROW_BUTTERFLY2+6
+data FEA8 SCRIPT_WAVE_END
+data FEA9 SCRIPT_EXTRA, SCRIPT_EXTRA, ROW_BUTTERFLY1+7, ROW_BUTTERFLY1+1
+data FEAD ROW_BUTTERFLY1+8, ROW_BUTTERFLY1+2, SCRIPT_EXTRA, SCRIPT_EXTRA
+data FEB1 ROW_BUTTERFLY2+7, ROW_BUTTERFLY2+1, ROW_BUTTERFLY2+8, ROW_BUTTERFLY2+2
+data FEB5 SCRIPT_WAVE_END
+data FEB6 ROW_BEE1+6, ROW_BEE1+2, ROW_BEE1+7, SCRIPT_EXTRA
+data FEBA SCRIPT_EXTRA, ROW_BEE1+3, ROW_BEE2+6, ROW_BEE2+2
+data FEBE SCRIPT_EXTRA, SCRIPT_EXTRA, ROW_BEE2+7, ROW_BEE2+3
+data FEC2 SCRIPT_WAVE_END
+data FEC3 ROW_BEE1+0, ROW_BEE1+8, ROW_BEE1+1, ROW_BEE1+9
+data FEC7 SCRIPT_EXTRA, SCRIPT_EXTRA, ROW_BEE2+0, ROW_BEE2+8
+data FECB ROW_BEE2+1, ROW_BEE2+9, SCRIPT_EXTRA, SCRIPT_EXTRA
+data FECF SCRIPT_CAPTIVE, SCRIPT_END
+
+; AddScore: X = address of the score in the zero page
+use C8CF C8D7 C8DE C8E2 SCORE_SIZE
+use C8EE C900 0
+use C90D SCORE_TEN_THOUSANDS
+use CF25 CF4B otherPlayer+lives-formation
+use D453 FORM_BOSS_HIT
+use D46A FORM_BOSS
+use D5C8 CBED 2
+
+; ---- tables
+data FBA1 2+3*SHIFTED, 2+3*SHIFTED, 2+2*SHIFTED, 2+2*SHIFTED, 2+2*SHIFTED
+data FBA6 2+1*SHIFTED, 2+1*SHIFTED, 2+1*SHIFTED, 2+0*SHIFTED, 2+0*SHIFTED
+data FBAB 2+5*SHIFTED, 2+5*SHIFTED, 2+5*SHIFTED, 2+5*SHIFTED, 2+5*SHIFTED
+data FBB0 2+5*SHIFTED, 2+5*SHIFTED, 2+5*SHIFTED, 2+5*SHIFTED, 2+5*SHIFTED
+data FBB5 1+3*SHIFTED, 2+0*SHIFTED, 2+1*SHIFTED, 2+2*SHIFTED, 2+2*SHIFTED
+data FBBA 2+2*SHIFTED, 2+2*SHIFTED, 2+3*SHIFTED, 3+0*SHIFTED, 3+1*SHIFTED
+data FBBF 1+4*SHIFTED, 1+6*SHIFTED, 2+4*SHIFTED, 2+5*SHIFTED, 2+5*SHIFTED
+data FBC4 2+5*SHIFTED, 2+5*SHIFTED, 2+6*SHIFTED, 3+4*SHIFTED, 3+6*SHIFTED
+data FBC9 0+3*SHIFTED, 1+1*SHIFTED, 1+3*SHIFTED, 2+0*SHIFTED, 2+1*SHIFTED
+data FBCE 2+3*SHIFTED, 3+0*SHIFTED, 3+1*SHIFTED, 3+3*SHIFTED, 4+1*SHIFTED
+data FBD3 0+4*SHIFTED, 0+6*SHIFTED, 1+4*SHIFTED, 1+6*SHIFTED, 2+4*SHIFTED
+data FBD8 2+6*SHIFTED, 3+4*SHIFTED, 3+6*SHIFTED, 4+4*SHIFTED, 4+6*SHIFTED
+data FBDD 0+0*SHIFTED, 0+2*SHIFTED, 1+0*SHIFTED, 1+2*SHIFTED, 2+0*SHIFTED
+data FBE2 2+3*SHIFTED, 3+2*SHIFTED, 3+3*SHIFTED, 4+2*SHIFTED, 4+3*SHIFTED
+data FBE7 0+5*SHIFTED, 0+5*SHIFTED, 0+5*SHIFTED, 0+5*SHIFTED, 0+5*SHIFTED
+data FBEC 0+5*SHIFTED, 0+5*SHIFTED, 0+5*SHIFTED, 0+5*SHIFTED, 0+5*SHIFTED
+data FBF1 1+0*SHIFTED, 1+0*SHIFTED, 1+0*SHIFTED, 1+0*SHIFTED, 1+0*SHIFTED
+data FBF6 1+0*SHIFTED, 1+0*SHIFTED, 1+0*SHIFTED, 1+0*SHIFTED, 1+0*SHIFTED
+data FBFB 1+5*SHIFTED, 1+5*SHIFTED, 1+5*SHIFTED, 1+5*SHIFTED, 1+5*SHIFTED
+data FC00 1+5*SHIFTED, 1+5*SHIFTED, 1+5*SHIFTED, 1+5*SHIFTED, 1+5*SHIFTED
+data FC05 2+0*SHIFTED, 2+0*SHIFTED, 2+0*SHIFTED, 2+0*SHIFTED, 2+0*SHIFTED
+data FC0A 2+0*SHIFTED, 2+0*SHIFTED, 2+0*SHIFTED, 2+0*SHIFTED, 2+0*SHIFTED
+data FC0F 2+5*SHIFTED, 2+5*SHIFTED, 2+5*SHIFTED, 2+5*SHIFTED, 2+5*SHIFTED
+data FC14 2+5*SHIFTED, 2+5*SHIFTED, 2+5*SHIFTED, 2+5*SHIFTED, 2+5*SHIFTED
+data FC19 3+0*SHIFTED, 3+0*SHIFTED, 3+0*SHIFTED, 3+0*SHIFTED, 3+0*SHIFTED
+data FC1E 3+0*SHIFTED, 3+0*SHIFTED, 3+0*SHIFTED, 3+0*SHIFTED, 3+0*SHIFTED
+data FC23 3+5*SHIFTED, 3+5*SHIFTED, 3+5*SHIFTED, 3+5*SHIFTED, 3+5*SHIFTED
+data FC28 3+5*SHIFTED, 3+5*SHIFTED, 3+5*SHIFTED, 3+5*SHIFTED, 3+5*SHIFTED
+data FC2D 4+0*SHIFTED, 4+0*SHIFTED, 4+0*SHIFTED, 4+0*SHIFTED, 4+0*SHIFTED
+data FC32 4+0*SHIFTED, 4+0*SHIFTED, 4+0*SHIFTED, 4+0*SHIFTED, 4+0*SHIFTED
+data FC37 4+5*SHIFTED, 4+5*SHIFTED, 4+5*SHIFTED, 4+5*SHIFTED, 4+5*SHIFTED
+data FC3C 4+5*SHIFTED, 4+5*SHIFTED, 4+5*SHIFTED, 4+5*SHIFTED, 4+5*SHIFTED
+data FA58 $00, $02, $06 ; DIR_UP
+data FA5B $0A, $0E, $12 ; DIR_RIGHT_UP
+data FA5E $16, $12|OAM_FLIP_Y, $0E|OAM_FLIP_Y ; DIR_RIGHT
+data FA61 $0A|OAM_FLIP_Y, $06|OAM_FLIP_Y, $02|OAM_FLIP_Y ; DIR_RIGHT_DOWN
+data FA64 $00|OAM_FLIP_Y, $02|OAM_FLIP_X|OAM_FLIP_Y, $06|OAM_FLIP_X|OAM_FLIP_Y ; DIR_DOWN
+data FA67 $0A|OAM_FLIP_X|OAM_FLIP_Y, $0E|OAM_FLIP_X|OAM_FLIP_Y, $12|OAM_FLIP_X|OAM_FLIP_Y
+data FA6A $16|OAM_FLIP_X, $12|OAM_FLIP_X, $0E|OAM_FLIP_X ; DIR_LEFT
+data FA6D $0A|OAM_FLIP_X, $06|OAM_FLIP_X, $02|OAM_FLIP_X
+data FA0C 0*SHAPE_TILES, 0 ; ship
+data FA0E 0*SHAPE_TILES, 3 ; captured ship
+data FA10 1*SHAPE_TILES, 2 ; boss
+data FA12 1*SHAPE_TILES, 0 ; boss that was hit
+data FA14 2*SHAPE_TILES, 0 ; butterfly
+data FA16 3*SHAPE_TILES, 1 ; bee
+data FA18 4*SHAPE_TILES, 1 ; TYPE_TRIO3
+data FA1A 5*SHAPE_TILES, 1 ; TYPE_TRIO1
+data FA1C 6*SHAPE_TILES, 2 ; TYPE_TRIO2
+data FA1E 7*SHAPE_TILES, 0 ; TYPE_CHALLENGE3
+data FA20 8*SHAPE_TILES, 0 ; TYPE_CHALLENGE8
+data FA22 9*SHAPE_TILES, 0 ; TYPE_SPINNER
+data FA24 2*SHAPE_TILES, 1 ; TYPE_BUTTERFLY2
+data FA26 3*SHAPE_TILES, 2 ; TYPE_BEE2
+data FED1 ROW_BOSS+3, ROW_BOSS+6, ROW_BOSS+5, ROW_BOSS+4
+data FED5 ROW_BEE2+0, ROW_BEE2+9, ROW_BEE2+8, ROW_BEE2+1, ROW_BEE2+2, ROW_BEE2+7, ROW_BEE2+6, ROW_BEE2+3, ROW_BEE2+4, ROW_BEE2+5
+data FEDF ROW_BEE1+0, ROW_BEE1+9, ROW_BEE1+8, ROW_BEE1+1, ROW_BEE1+2, ROW_BEE1+7, ROW_BEE1+6, ROW_BEE1+3, ROW_BEE1+4, ROW_BEE1+5
+data FEE9 ROW_BUTTERFLY2+8, ROW_BUTTERFLY2+1, ROW_BUTTERFLY2+2, ROW_BUTTERFLY2+7, ROW_BUTTERFLY2+6, ROW_BUTTERFLY2+3, ROW_BUTTERFLY2+4, ROW_BUTTERFLY2+5
+data FEF1 ROW_BUTTERFLY1+8, ROW_BUTTERFLY1+1, ROW_BUTTERFLY1+2, ROW_BUTTERFLY1+7, ROW_BUTTERFLY1+6, ROW_BUTTERFLY1+3, ROW_BUTTERFLY1+4, ROW_BUTTERFLY1+5
+data FB85 0*SLOT_COLUMNS, 1*SLOT_COLUMNS, 2*SLOT_COLUMNS, 3*SLOT_COLUMNS, 4*SLOT_COLUMNS, 5*SLOT_COLUMNS, 6*SLOT_COLUMNS
+data FB8C 5*SLOT_COLUMNS, 4*SLOT_COLUMNS, 3*SLOT_COLUMNS, 2*SLOT_COLUMNS, 1*SLOT_COLUMNS, 7*SLOT_COLUMNS, 8*SLOT_COLUMNS
+data FB93 9*SLOT_COLUMNS, 10*SLOT_COLUMNS, 11*SLOT_COLUMNS, 12*SLOT_COLUMNS, 13*SLOT_COLUMNS, 14*SLOT_COLUMNS, 15*SLOT_COLUMNS
+data FB9A 14*SLOT_COLUMNS, 13*SLOT_COLUMNS, 12*SLOT_COLUMNS, 11*SLOT_COLUMNS, 10*SLOT_COLUMNS, 9*SLOT_COLUMNS, 8*SLOT_COLUMNS
